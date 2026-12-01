@@ -105,20 +105,29 @@ python3 tests/e2e/studio.py   # after cargo build --release -p beacon-app
 Current tests cover unit/property invariants, a 1,000-topology routing mesh,
 1,000 full-stack convergences, malformed-input corpora, deterministic replay,
 bounded queues, link cuts, node failures, loopback HTTP/SSE and a Playwright
-browser flow that cuts a link through the UI and observes repair. The measured
-benchmark table and coverage are in [`FINAL_REPORT.md`](FINAL_REPORT.md).
+browser flow that cuts a link through the UI and observes repair. The current
+workspace runs 317 test functions in both debug and release. The measured
+benchmark table, coverage and validation log are linked below.
 
 ## Documentation
 
 - [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — crates, tick pipeline, bounds
 - [`docs/PROTOCOL.md`](docs/PROTOCOL.md) — radio, MAC and routing rules
 - [`docs/SCENARIOS.md`](docs/SCENARIOS.md) — JSON schema and examples
-- [`docs/API.md`](docs/API.md) — Studio endpoints, commands and SSE
+- [`docs/API.md`](docs/API.md) — Studio endpoints, commands, SSE and trace
 - [`docs/TESTING.md`](docs/TESTING.md) — test matrix, fuzz, coverage, benchmarks
+- [`docs/INVARIANTS.md`](docs/INVARIANTS.md) — protocol invariants and their tests
+- [`docs/COOKBOOK.md`](docs/COOKBOOK.md) — experiment recipes
+- [`docs/TROUBLESHOOTING.md`](docs/TROUBLESHOOTING.md) — common problems
 - [`docs/SECURITY.md`](docs/SECURITY.md) — local threat model and token limits
+- [`docs/GLOSSARY.md`](docs/GLOSSARY.md) — terminology
+- [`docs/BENCHMARKS.md`](docs/BENCHMARKS.md) — measured benchmark table
+- [`docs/COVERAGE.md`](docs/COVERAGE.md) — measured coverage and method
+- [`docs/VALIDATION.md`](docs/VALIDATION.md) — final validation log
+- [`CONTRIBUTING.md`](CONTRIBUTING.md) — contribution and release rules
 - [`LIMITATIONS.md`](LIMITATIONS.md) — what is deliberately simplified
 - [`CHANGELOG.md`](CHANGELOG.md) — release history
-- [`FINAL_REPORT.md`](FINAL_REPORT.md) — LOC, commits, tests, coverage, benchmarks
+- [`FINAL_REPORT.md`](FINAL_REPORT.md) — LOC, commits, tests, coverage, benchmarks, gaps
 
 ## Not this
 

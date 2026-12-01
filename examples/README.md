@@ -12,6 +12,8 @@ scenario tests and appears in the Studio **Scenario** menu.
 | `obstacle-course.json` | `obstacle-course` | 9 | 3 | Three obstacle shapes and a repair |
 | `dense-grid.json` | `dense-grid` | 16 | 8 | Collisions, backoff and queue pressure |
 | `jammer.json` | `jammer` | 5 | 2 | A noise source with an active window |
+| `star.json` | `star` | 7 | 5 | Hub-and-spoke contention with crossing flows |
+| `moving-relay.json` | `moving-relay` | 6 | 2 | A relay moves and returns at scheduled ticks |
 
 ## Run one
 

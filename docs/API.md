@@ -10,7 +10,8 @@ http://127.0.0.1:PORT/?token=TOKEN
 ```
 
 You can pass the token as the `token` query parameter or as the
-`X-Beacon-Token` header. Tokens are compared in constant time.
+`X-Beacon-Token` header. The `Host` header must be loopback (`127.0.0.1`,
+`localhost` or `[::1]`); anything else gets `403`. Tokens are compared in constant time.
 
 ## Common behavior
 
@@ -205,6 +206,19 @@ Returns routing state for one node.
 ```
 
 Unknown or missing node ids return `400`.
+
+### `GET /api/trace?limit=N`
+
+Returns up to 2,000 retained trace records (default 200) plus the digest over the
+full sequence:
+
+```json
+{"tick":345,"limit":200,"total":4000,"trace_hash":123456789,
+ "entries":[{"tick":344,"kind":"tx","src":5,"dst":6,
+             "detail":"data","value":1}]}
+```
+
+Trace detail strings are static labels; numeric context is in `value`.
 
 ## HTTP examples
 

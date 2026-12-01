@@ -193,6 +193,8 @@ and `max_hops <= 32`.
 | `obstacle-course` | three obstacle shapes force long routes |
 | `dense-grid` | 16 nodes and eight flows; queue pressure and collisions |
 | `jammer` | a time-windowed noise source disrupting a line |
+| `star` | a hub and six spokes with five crossing flows |
+| `moving-relay` | a chain whose central relay moves and returns |
 
 Use `examples/` as starting points. The Studio's **Open JSON** reads a local
 file and validates it before replacing the running simulation.

@@ -70,7 +70,7 @@ tick pipeline, bounds and threading.
 
 ## Scenarios
 
-The six built-ins are in [`examples/`](examples/) and compiled into the binary:
+The eight built-ins are in [`examples/`](examples/) and compiled into the binary:
 
 | Key | Description |
 |---|---|
@@ -80,6 +80,8 @@ The six built-ins are in [`examples/`](examples/) and compiled into the binary:
 | `obstacle-course` | walls force long multi-hop routes |
 | `dense-grid` | 16 nodes and eight flows under queue pressure |
 | `jammer` | a time-windowed noise source over a line |
+| `star` | a hub with six spokes and crossing flows under contention |
+| `moving-relay` | a relay moves and returns, rebuilding links without restart |
 
 ```bash
 cargo run --release -p beacon-app -- --scenario partition-repair

@@ -323,13 +323,18 @@
 
   function updateMetrics(data) {
     const metrics = data.metrics || {};
+    const history = Array.isArray(data.history) ? data.history : [];
+    const lastSample = history.length ? history[history.length - 1] : null;
+    const throughput = lastSample
+      ? Number(lastSample.throughput) || 0
+      : Number(metrics.throughput_per_sec) || 0;
     const ratio = Number.isFinite(metrics.delivery_ratio) ? metrics.delivery_ratio : 0;
     setMetric("metric-delivered", fmtInt(metrics.delivered), "accent");
     setText("metric-offered", `of ${fmtInt(metrics.offered)} offered`);
     setMetric("metric-ratio", pct(ratio), ratio >= 0.9 ? "accent" : ratio >= 0.5 ? "warn" : "bad");
     setMetric("metric-p95", fmtDecimal(metrics.p95_latency_ms, ""), metrics.p95_latency_ms > 500 ? "warn" : null);
     setText("metric-p95", fmtDecimal(metrics.p95_latency_ms, ""));
-    setMetric("metric-throughput", fmtDecimal(metrics.throughput_per_sec), "accent");
+    setMetric("metric-throughput", fmtDecimal(throughput), "accent");
     setMetric("metric-drops", fmtInt(metrics.dropped_total), metrics.dropped_total > 0 ? "warn" : null);
     setText("metric-duplicates", `${fmtInt(metrics.duplicates)} duplicates`);
     setMetric("metric-repairs", fmtInt(metrics.route?.repairs || 0), (metrics.route?.repairs || 0) > 0 ? "warn" : null);

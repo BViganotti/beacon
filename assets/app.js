@@ -64,6 +64,7 @@
     connected: false,
     fatalShown: false,
     commandPending: false,
+    scenarioSignature: null,
     toastTimer: null,
   };
 
@@ -245,6 +246,11 @@
   function syncScenarioSelect() {
     if (!app.state) return;
     const key = app.state.scenario_key;
+    const signature = key
+      ? `key:${key}`
+      : `custom:${app.state.scenario.name}:${app.state.scenario.seed}`;
+    if (signature === app.scenarioSignature) return;
+    app.scenarioSignature = signature;
     if (key && [...dom.scenarioSelect.options].some((option) => option.value === key)) {
       dom.scenarioSelect.value = key;
     } else {

@@ -35,7 +35,8 @@ and cleans up the child process in `finally`.
 2. Node list has 12 nodes; the trace has entries.
 3. The scenario select loads `partition-repair` (6 nodes) and returns to
    `crossroads` (12 nodes), proving live scenario replacement.
-4. Pause freezes the tick; Step advances exactly one tick.
+4. Pause freezes the tick; the Space keyboard shortcut resumes and pauses;
+   Step advances exactly one tick.
 5. Clicking **Cut** on an active link then resuming produces a route repair in
    the metrics and event trace.
 6. Selecting a node loads its route table in the inspector.

@@ -138,6 +138,16 @@ def main() -> int:
             time.sleep(0.7)
             frozen_tick = parse_tick(page.locator("#tick-label").text_content())
             assert paused_tick == frozen_tick, "simulation did not pause"
+
+            # Keyboard shortcut: Space resumes, then pauses again.
+            page.keyboard.press("Space")
+            time.sleep(0.5)
+            assert "running" in (page.locator("#run-status").text_content() or "").lower()
+            assert parse_tick(page.locator("#tick-label").text_content()) > frozen_tick
+            page.keyboard.press("Space")
+            time.sleep(0.3)
+            assert "paused" in (page.locator("#run-status").text_content() or "").lower()
+            paused_tick = parse_tick(page.locator("#tick-label").text_content())
             assert "paused" in (page.locator("#run-status").text_content() or "").lower()
 
             # Step exactly one tick.

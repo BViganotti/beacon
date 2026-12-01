@@ -44,7 +44,7 @@ fn dbm_and_milliwatt_reference_math() {
 #[test]
 fn quality_is_the_documented_logistic() {
     let config = RadioConfig::default();
-    for margin in [-40.0, -10.0, -1.0, 0.0, 1.0, 10.0, 40.0] {
+    for &margin in &[-40.0f64, -10.0, -1.0, 0.0, 1.0, 10.0, 40.0] {
         let expected = 1.0 / (1.0 + (-margin / 4.0).exp());
         let actual = RadioConfig::quality_from_margin(margin);
         assert!((actual - expected).abs() < 1e-12);
@@ -75,7 +75,7 @@ fn sinr_matches_independent_watt_sum() {
 
 #[test]
 fn link_cost_matches_independent_ceiling() {
-    for quality in [0.0, 0.01, 0.05, 0.333, 0.5, 0.75, 0.999, 1.0] {
+    for &quality in &[0.0f64, 0.01, 0.05, 0.333, 0.5, 0.75, 0.999, 1.0] {
         let clamped = quality.clamp(0.05, 1.0);
         let expected = ((100.0 / clamped).ceil() as u32).clamp(100, 2000);
         assert_eq!(link_cost(quality), expected);

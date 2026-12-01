@@ -25,6 +25,7 @@ dependencies = [
  "beacon-radio",
  "beacon-route",
  "beacon-sim",
+ "beacon-studio",
 ]
 
 [[package]]
@@ -41,6 +42,7 @@ dependencies = [
  "beacon-radio",
  "beacon-route",
  "beacon-sim",
+ "beacon-studio",
 ]
 
 [[package]]

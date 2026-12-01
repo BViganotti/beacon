@@ -3,8 +3,8 @@
 use beacon_json::Value;
 use beacon_route::{NeighborInfo, RouteEntry};
 use beacon_sim::{
-    DropCause, LinkSnapshot, MetricSample, MetricsSnapshot, RecentPacket, Scenario, Sim,
-    Snapshot, TraceEntry, TransmissionSnapshot,
+    DropCause, LinkSnapshot, MetricSample, MetricsSnapshot, RecentPacket, Scenario, Sim, Snapshot,
+    TraceEntry, TransmissionSnapshot,
 };
 use std::collections::BTreeMap;
 
@@ -56,7 +56,13 @@ pub fn state_json(
     );
     root.insert(
         "tx",
-        Value::Array(snapshot.transmissions.iter().map(transmission_json).collect()),
+        Value::Array(
+            snapshot
+                .transmissions
+                .iter()
+                .map(transmission_json)
+                .collect(),
+        ),
     );
     root.insert(
         "recent",
@@ -161,10 +167,7 @@ fn flow_json(flow: &beacon_sim::FlowSnapshot) -> Value {
     value.insert("interval", Value::from(flow.interval_ticks));
     value.insert("payload", Value::from(flow.payload_bytes as u64));
     value.insert("active", Value::from(flow.active));
-    value.insert(
-        "next_tick",
-        flow.next_tick.map_or(Value::Null, Value::from),
-    );
+    value.insert("next_tick", flow.next_tick.map_or(Value::Null, Value::from));
     value
 }
 
@@ -202,10 +205,7 @@ fn metrics_json(metrics: &MetricsSnapshot) -> Value {
     );
     value.insert("queue_depth", Value::from(metrics.queue_depth as u64));
     value.insert("active_links", Value::from(metrics.active_links as u64));
-    value.insert(
-        "avg_quality",
-        Value::from(round(metrics.avg_quality, 4.0)),
-    );
+    value.insert("avg_quality", Value::from(round(metrics.avg_quality, 4.0)));
     let mut drops = Value::object();
     for cause in all_drop_causes() {
         let count = metrics.drops.get(&cause).copied().unwrap_or(0);
@@ -229,7 +229,10 @@ fn metrics_json(metrics: &MetricsSnapshot) -> Value {
     route.insert("discoveries", Value::from(metrics.route.discoveries));
     route.insert("repairs", Value::from(metrics.route.repairs));
     route.insert("expirations", Value::from(metrics.route.expirations));
-    route.insert("pending_flushed", Value::from(metrics.route.pending_flushed));
+    route.insert(
+        "pending_flushed",
+        Value::from(metrics.route.pending_flushed),
+    );
     route.insert(
         "discovery_failures",
         Value::from(metrics.route.discovery_failures),
@@ -264,10 +267,7 @@ fn sample_json(sample: &MetricSample) -> Value {
         "throughput",
         Value::from(round(sample.throughput_per_sec, 2.0)),
     );
-    value.insert(
-        "latency",
-        Value::from(round(sample.latency_mean_ms, 1.0)),
-    );
+    value.insert("latency", Value::from(round(sample.latency_mean_ms, 1.0)));
     value.insert("p95", Value::from(round(sample.latency_p95_ms, 1.0)));
     value.insert("queue", Value::from(sample.queue_depth as u64));
     value.insert("links", Value::from(sample.active_links as u64));
@@ -279,10 +279,7 @@ fn transmission_json(transmission: &TransmissionSnapshot) -> Value {
     let mut value = Value::object();
     value.insert("tick", Value::from(transmission.tick));
     value.insert("src", Value::from(transmission.src));
-    value.insert(
-        "dst",
-        transmission.dst.map_or(Value::Null, Value::from),
-    );
+    value.insert("dst", transmission.dst.map_or(Value::Null, Value::from));
     value.insert("success", Value::from(transmission.success));
     value.insert(
         "receivers",
@@ -306,7 +303,12 @@ fn recent_json(packet: &RecentPacket) -> Value {
     value.insert("dst", Value::from(packet.dst));
     value.insert("flow", packet.flow.map_or(Value::Null, Value::from));
     value.insert("seq", packet.seq.map_or(Value::Null, Value::from));
-    value.insert("hops", packet.hops.map_or(Value::Null, |hops| Value::from(u64::from(hops))));
+    value.insert(
+        "hops",
+        packet
+            .hops
+            .map_or(Value::Null, |hops| Value::from(u64::from(hops))),
+    );
     value.insert("kind", Value::from(packet.kind));
     value.insert("delivered", Value::from(packet.delivered));
     value.insert("detail", Value::from(packet.detail));
@@ -497,7 +499,10 @@ mod tests {
             Some("line")
         );
         assert_eq!(value.get("nodes").map(Value::len), Some(4));
-        assert!(value.get("metrics").and_then(|m| m.get("delivered")).is_some());
+        assert!(value
+            .get("metrics")
+            .and_then(|m| m.get("delivered"))
+            .is_some());
         assert!(!value.get("links").unwrap().as_array().unwrap().is_empty());
         let text = beacon_json::to_string(&value);
         assert!(beacon_json::parse_str(&text).is_ok());

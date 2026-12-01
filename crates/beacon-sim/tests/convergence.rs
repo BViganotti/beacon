@@ -152,12 +152,8 @@ fn runtime_move_and_jammer_are_bounded() {
     let mut sim = Sim::new(scenario).unwrap();
     sim.run_for(120);
     assert!(sim.move_node(2, 50.0, 600.0));
-    let mut jammer = beacon_radio::Jammer::new(
-        1,
-        beacon_radio::Vec2::new(400.0, 320.0),
-        120.0,
-        -70.0,
-    );
+    let mut jammer =
+        beacon_radio::Jammer::new(1, beacon_radio::Vec2::new(400.0, 320.0), 120.0, -70.0);
     jammer.start_tick = sim.tick();
     jammer.end_tick = sim.tick() + 200;
     sim.add_jammer(jammer).unwrap();

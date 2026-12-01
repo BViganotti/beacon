@@ -25,7 +25,9 @@ fn launch() -> StudioHandle {
 
 fn call(studio: &StudioHandle, method: &str, path: &str, body: &str) -> (u16, Value) {
     let mut stream = TcpStream::connect(studio.addr()).unwrap();
-    stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
     let separator = if path.contains('?') { '&' } else { '?' };
     let request = format!(
         "{method} {path}{separator}token={TOKEN} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\nContent-Length: {}\r\n\r\n{body}",
@@ -34,7 +36,10 @@ fn call(studio: &StudioHandle, method: &str, path: &str, body: &str) -> (u16, Va
     stream.write_all(request.as_bytes()).unwrap();
     let mut bytes = Vec::new();
     stream.read_to_end(&mut bytes).unwrap();
-    let split = bytes.windows(4).position(|window| window == b"\r\n\r\n").unwrap();
+    let split = bytes
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .unwrap();
     let head = std::str::from_utf8(&bytes[..split]).unwrap();
     let status = head.split(' ').nth(1).unwrap().parse::<u16>().unwrap();
     let body = std::str::from_utf8(&bytes[split + 4..]).unwrap();
@@ -137,7 +142,12 @@ fn unknown_command_fields_do_not_bypass_validation() {
 #[test]
 fn trace_endpoint_clamps_limit_and_returns_digest() {
     let studio = launch();
-    for (query, expected) in [("", 200u64), ("?limit=0", 1), ("?limit=1", 1), ("?limit=999999", 2000)] {
+    for (query, expected) in [
+        ("", 200u64),
+        ("?limit=0", 1),
+        ("?limit=1", 1),
+        ("?limit=999999", 2000),
+    ] {
         let (status, value) = call(&studio, "GET", &format!("/api/trace{query}"), "");
         assert_eq!(status, 200);
         assert!(value.get("trace_hash").and_then(Value::as_u64).is_some());

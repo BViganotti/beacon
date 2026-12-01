@@ -1,6 +1,6 @@
 //! Independent wire-format reference vectors for the route codec.
 
-use beacon_route::{DataPacket, Hello, Rerr, Rrep, Rreq, RoutePacket};
+use beacon_route::{DataPacket, Hello, Rerr, RoutePacket, Rrep, Rreq};
 
 fn u16b(value: u16) -> [u8; 2] {
     value.to_be_bytes()

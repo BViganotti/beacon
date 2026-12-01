@@ -57,12 +57,9 @@ impl ObstacleShape {
     /// Whether the segment between two positions crosses the shape.
     pub fn blocks(&self, a: Vec2, b: Vec2) -> bool {
         match *self {
-            ObstacleShape::Rect { x, y, w, h } => segment_rect_intersects(
-                a,
-                b,
-                Vec2::new(x, y),
-                Vec2::new(x + w, y + h),
-            ),
+            ObstacleShape::Rect { x, y, w, h } => {
+                segment_rect_intersects(a, b, Vec2::new(x, y), Vec2::new(x + w, y + h))
+            }
             ObstacleShape::Circle { x, y, r } => {
                 segment_circle_intersects(a, b, Vec2::new(x, y), r)
             }

@@ -35,8 +35,7 @@ fn document_roundtrips_after_mutation() {
             let index = rng.below(bytes.len() as u64) as usize;
             match rng.below(4) {
                 0 => {
-                    bytes[index] = bytes_alphabet
-                        [rng.below(bytes_alphabet.len() as u64) as usize];
+                    bytes[index] = bytes_alphabet[rng.below(bytes_alphabet.len() as u64) as usize];
                 }
                 1 => {
                     bytes.remove(index);

@@ -28,10 +28,7 @@ impl Rng {
 
     /// Next raw 64-bit value.
     pub fn next_u64(&mut self) -> u64 {
-        let result = self.state[1]
-            .wrapping_mul(5)
-            .rotate_left(7)
-            .wrapping_mul(9);
+        let result = self.state[1].wrapping_mul(5).rotate_left(7).wrapping_mul(9);
         let t = self.state[1] << 17;
         self.state[2] ^= self.state[0];
         self.state[3] ^= self.state[1];
@@ -89,9 +86,8 @@ impl Rng {
     /// Derive an independent-looking child generator, useful for giving each
     /// traffic flow or node its own stream.
     pub fn fork(&mut self, stream: u64) -> Rng {
-        let mixed = self.next_u64()
-            ^ stream.wrapping_mul(0xD1B5_4A32_D192_ED03)
-            ^ 0xA076_1D64_78BD_642F;
+        let mixed =
+            self.next_u64() ^ stream.wrapping_mul(0xD1B5_4A32_D192_ED03) ^ 0xA076_1D64_78BD_642F;
         Rng::new(mixed)
     }
 

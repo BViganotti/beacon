@@ -318,10 +318,8 @@ impl Metrics {
     ) -> MetricSample {
         let ticks = now.saturating_sub(self.last_sample_tick).max(1);
         let latency_mean = self.window_latency.mean() * TICK_MS as f64;
-        let latency_p95 = self.window_latency.percentile(0.95).unwrap_or(0) as f64
-            * TICK_MS as f64;
-        let throughput = self.window_delivered as f64
-            / (ticks as f64 * TICK_MS as f64 / 1000.0);
+        let latency_p95 = self.window_latency.percentile(0.95).unwrap_or(0) as f64 * TICK_MS as f64;
+        let throughput = self.window_delivered as f64 / (ticks as f64 * TICK_MS as f64 / 1000.0);
         let sample = MetricSample {
             tick: now,
             window_offered: self.window_offered,
@@ -505,8 +503,14 @@ mod tests {
 
     #[test]
     fn drop_causes_map_and_label() {
-        assert_eq!(Metrics::map_route_drop(beacon_route::DropReason::NoRoute), Some(DropCause::NoRoute));
-        assert_eq!(Metrics::map_route_drop(beacon_route::DropReason::Duplicate), None);
+        assert_eq!(
+            Metrics::map_route_drop(beacon_route::DropReason::NoRoute),
+            Some(DropCause::NoRoute)
+        );
+        assert_eq!(
+            Metrics::map_route_drop(beacon_route::DropReason::Duplicate),
+            None
+        );
         assert_eq!(DropCause::RetryExceeded.as_str(), "retry_exceeded");
         assert!(Metrics::drop_label(DropCause::NoRoute).contains("route"));
     }

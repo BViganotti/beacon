@@ -54,7 +54,11 @@ fn tangent_and_inside_obstacle_links_are_attenuated() {
         7.5
     );
     assert_eq!(
-        obstacle_loss_db(&[wall, circle], Vec2::new(0.0, 50.0), Vec2::new(100.0, 50.0)),
+        obstacle_loss_db(
+            &[wall, circle],
+            Vec2::new(0.0, 50.0),
+            Vec2::new(100.0, 50.0)
+        ),
         27.5
     );
 }
@@ -68,12 +72,18 @@ fn jammer_window_boundaries_and_radius_are_exact() {
     assert!(jammer.active_at(19));
     assert!(!jammer.active_at(20));
     assert_eq!(jammer.noise_dbm_at(Vec2::new(150.0, 100.0), 15), -70.0);
-    assert_eq!(jammer.noise_dbm_at(Vec2::new(150.1, 100.0), 15), beacon_radio::MIN_DBM);
+    assert_eq!(
+        jammer.noise_dbm_at(Vec2::new(150.1, 100.0), 15),
+        beacon_radio::MIN_DBM
+    );
     let mut env = beacon_radio::InterferenceEnvironment::new();
     env.add(jammer, 4).unwrap();
     let noise = env.noise_dbm_at(Vec2::new(100.0, 100.0), 15);
     assert!((noise - -70.0).abs() < 1e-9);
-    assert_eq!(env.noise_dbm_at(Vec2::new(100.0, 100.0), 20), beacon_radio::MIN_DBM);
+    assert_eq!(
+        env.noise_dbm_at(Vec2::new(100.0, 100.0), 20),
+        beacon_radio::MIN_DBM
+    );
 }
 
 #[test]

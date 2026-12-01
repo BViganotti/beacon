@@ -32,12 +32,7 @@ fn deliver_route(node: &mut RouteNode, target: u32, now: u64) {
 #[test]
 fn neighbour_timeout_invalidates_routes_and_emits_rerr() {
     let mut node = node(0);
-    node.on_packet(
-        1,
-        RoutePacket::Hello(Hello { origin: 1, seq: 1 }),
-        0,
-        100,
-    );
+    node.on_packet(1, RoutePacket::Hello(Hello { origin: 1, seq: 1 }), 0, 100);
     deliver_route(&mut node, 5, 10);
     assert!(node.has_route(5, 11));
     let actions = node.tick(210);
@@ -72,13 +67,15 @@ fn pending_discovery_exhausts_and_drops_cleanly() {
     let mut dropped = false;
     for tick in 1..300 {
         let actions = node.tick(tick);
-        if actions.iter().any(|action| matches!(
-            action,
-            RouteAction::Drop(beacon_route::RouteDrop {
-                reason: DropReason::DiscoveryFailed,
-                ..
-            })
-        )) {
+        if actions.iter().any(|action| {
+            matches!(
+                action,
+                RouteAction::Drop(beacon_route::RouteDrop {
+                    reason: DropReason::DiscoveryFailed,
+                    ..
+                })
+            )
+        }) {
             dropped = true;
             break;
         }
@@ -150,7 +147,9 @@ fn zero_ttl_data_drops_before_forwarding() {
             ..
         })
     )));
-    assert!(!actions.iter().any(|action| matches!(action, RouteAction::Send(_))));
+    assert!(!actions
+        .iter()
+        .any(|action| matches!(action, RouteAction::Send(_))));
 }
 
 #[test]

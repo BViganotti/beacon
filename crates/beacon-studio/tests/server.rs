@@ -32,8 +32,12 @@ struct HttpResponse {
 
 fn raw_request(handle: &StudioHandle, raw: &[u8]) -> HttpResponse {
     let mut stream = TcpStream::connect(handle.addr()).unwrap();
-    stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
-    stream.set_write_timeout(Some(Duration::from_secs(3))).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    stream
+        .set_write_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
     stream.write_all(raw).unwrap();
     let mut bytes = Vec::new();
     stream.read_to_end(&mut bytes).unwrap();
@@ -51,7 +55,11 @@ fn request(
     let path = if path_with_query.contains("token=") || header_token.is_some() {
         path_with_query.to_string()
     } else {
-        let separator = if path_with_query.contains('?') { '&' } else { '?' };
+        let separator = if path_with_query.contains('?') {
+            '&'
+        } else {
+            '?'
+        };
         format!("{path_with_query}{separator}token={TOKEN}")
     };
     let mut raw = format!("{method} {path} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n");
@@ -112,7 +120,10 @@ fn health_requires_no_token_and_state_requires_auth() {
     let studio = launch(Some(1), 100);
     let health = request(&studio, "GET", "/api/health", None, None);
     assert_eq!(health.status, 200);
-    assert_eq!(json_body(&health).get("app").and_then(Value::as_str), Some("beacon"));
+    assert_eq!(
+        json_body(&health).get("app").and_then(Value::as_str),
+        Some("beacon")
+    );
 
     let unauthorized = raw_request(
         &studio,
@@ -153,7 +164,10 @@ fn index_and_assets_are_embedded() {
             .contains(content));
         assert!(!response.body.is_empty());
     }
-    assert_eq!(request(&studio, "GET", "/assets/none.js", None, None).status, 404);
+    assert_eq!(
+        request(&studio, "GET", "/assets/none.js", None, None).status,
+        404
+    );
 }
 
 #[test]
@@ -202,7 +216,10 @@ fn topology_commands_mutate_state() {
         .any(|link| link.get("a").and_then(Value::as_u64) == Some(0)
             && link.get("b").and_then(Value::as_u64) == Some(1)
             && link.get("cut").and_then(Value::as_bool) == Some(true)));
-    assert_eq!(command(&studio, r#"{"cmd":"restore","a":0,"b":1}"#).status, 200);
+    assert_eq!(
+        command(&studio, r#"{"cmd":"restore","a":0,"b":1}"#).status,
+        200
+    );
 
     let fail = command(&studio, r#"{"cmd":"fail","node":3}"#);
     assert_eq!(fail.status, 200);
@@ -216,7 +233,10 @@ fn topology_commands_mutate_state() {
         .find(|node| node.get("id").and_then(Value::as_u64) == Some(3))
         .unwrap();
     assert_eq!(node.get("alive").and_then(Value::as_bool), Some(false));
-    assert_eq!(command(&studio, r#"{"cmd":"restore_node","node":3}"#).status, 200);
+    assert_eq!(
+        command(&studio, r#"{"cmd":"restore_node","node":3}"#).status,
+        200
+    );
 
     let add = command(
         &studio,
@@ -225,7 +245,10 @@ fn topology_commands_mutate_state() {
     assert_eq!(add.status, 200);
     let state = json_body(&request(&studio, "GET", "/api/state", None, None));
     assert_eq!(state.get("jammers").map(Value::len), Some(1));
-    assert_eq!(command(&studio, r#"{"cmd":"remove_jammer","id":9}"#).status, 200);
+    assert_eq!(
+        command(&studio, r#"{"cmd":"remove_jammer","id":9}"#).status,
+        200
+    );
     assert_eq!(
         json_body(&request(&studio, "GET", "/api/state", None, None))
             .get("jammers")
@@ -233,7 +256,10 @@ fn topology_commands_mutate_state() {
         Some(0)
     );
 
-    assert_eq!(command(&studio, r#"{"cmd":"move","node":0,"x":220,"y":220}"#).status, 200);
+    assert_eq!(
+        command(&studio, r#"{"cmd":"move","node":0,"x":220,"y":220}"#).status,
+        200
+    );
     let state = json_body(&request(&studio, "GET", "/api/state", None, None));
     let moved = state
         .get("nodes")
@@ -332,7 +358,10 @@ fn routes_api_exposes_tables() {
         request(&studio, "GET", "/api/routes?node=99", None, None).status,
         400
     );
-    assert_eq!(request(&studio, "GET", "/api/routes", None, None).status, 400);
+    assert_eq!(
+        request(&studio, "GET", "/api/routes", None, None).status,
+        400
+    );
 
     let trace = request(&studio, "GET", "/api/trace?limit=20", None, None);
     assert_eq!(trace.status, 200);
@@ -346,8 +375,12 @@ fn routes_api_exposes_tables() {
 fn sse_delivers_initial_state_and_updates() {
     let studio = launch(Some(6), 50);
     let mut stream = TcpStream::connect(studio.addr()).unwrap();
-    stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
-    stream.set_write_timeout(Some(Duration::from_secs(3))).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
+    stream
+        .set_write_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
     let request = format!(
         "GET /api/stream?token={} HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n",
         TOKEN
@@ -376,7 +409,10 @@ fn sse_delivers_initial_state_and_updates() {
     assert!(text.contains("Content-Type: text/event-stream"));
     assert!(text.contains("data: {"));
     let data_start = text.find("data: ").unwrap() + 6;
-    let data_end = text[data_start..].find('\n').map(|offset| data_start + offset).unwrap_or(text.len());
+    let data_end = text[data_start..]
+        .find('\n')
+        .map(|offset| data_start + offset)
+        .unwrap_or(text.len());
     let value = parse_str(&text[data_start..data_end]).expect("SSE data is JSON");
     assert_eq!(value.get("app").and_then(Value::as_str), Some("beacon"));
 }
@@ -408,16 +444,22 @@ fn two_sse_clients_receive_the_same_update() {
     let mut first = TcpStream::connect(studio.addr()).unwrap();
     let mut second = TcpStream::connect(studio.addr()).unwrap();
     for stream in [&mut first, &mut second] {
-        stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
-        let request = format!(
-            "GET /api/stream?token={TOKEN} HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n"
-        );
+        stream
+            .set_read_timeout(Some(Duration::from_secs(3)))
+            .unwrap();
+        let request = format!("GET /api/stream?token={TOKEN} HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n");
         stream.write_all(request.as_bytes()).unwrap();
     }
     let first_initial = read_event(&mut first).expect("first initial event");
     let second_initial = read_event(&mut second).expect("second initial event");
-    assert_eq!(first_initial.get("app").and_then(Value::as_str), Some("beacon"));
-    assert_eq!(second_initial.get("app").and_then(Value::as_str), Some("beacon"));
+    assert_eq!(
+        first_initial.get("app").and_then(Value::as_str),
+        Some("beacon")
+    );
+    assert_eq!(
+        second_initial.get("app").and_then(Value::as_str),
+        Some("beacon")
+    );
     let before = first_initial
         .get("tick")
         .and_then(Value::as_u64)
@@ -441,14 +483,8 @@ fn two_sse_clients_receive_the_same_update() {
 #[test]
 fn malformed_requests_fail_cleanly() {
     let studio = launch(Some(7), 5);
-    assert_eq!(
-        raw_request(&studio, b"NOT HTTP\r\n\r\n").status,
-        400
-    );
-    assert_eq!(
-        raw_request(&studio, b"PUT / HTTP/1.1\r\n\r\n").status,
-        405
-    );
+    assert_eq!(raw_request(&studio, b"NOT HTTP\r\n\r\n").status, 400);
+    assert_eq!(raw_request(&studio, b"PUT / HTTP/1.1\r\n\r\n").status, 405);
     assert_eq!(
         raw_request(&studio, b"GET /missing HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").status,
         404
@@ -488,7 +524,10 @@ fn random_http_fragments_never_break_the_server() {
         );
         let response = raw_request(&studio, raw.as_bytes());
         assert!(
-            matches!(response.status, 200 | 400 | 404 | 405 | 411 | 413 | 414 | 431 | 505),
+            matches!(
+                response.status,
+                200 | 400 | 404 | 405 | 411 | 413 | 414 | 431 | 505
+            ),
             "unexpected status {}",
             response.status
         );
@@ -511,9 +550,8 @@ fn token_header_is_accepted_and_wrong_tokens_rejected() {
 #[test]
 fn non_loopback_hosts_are_rejected() {
     let studio = launch(Some(12), 5);
-    let tokenized = format!(
-        "GET /api/state?token={TOKEN} HTTP/1.1\r\nHost: attacker.example\r\n\r\n"
-    );
+    let tokenized =
+        format!("GET /api/state?token={TOKEN} HTTP/1.1\r\nHost: attacker.example\r\n\r\n");
     assert_eq!(raw_request(&studio, tokenized.as_bytes()).status, 403);
     let missing = format!("GET /api/state?token={TOKEN} HTTP/1.1\r\n\r\n");
     assert_eq!(raw_request(&studio, missing.as_bytes()).status, 403);
@@ -528,11 +566,13 @@ fn simulation_can_be_reset_to_tick_zero() {
     let studio = launch(Some(10), 100);
     thread::sleep(Duration::from_millis(100));
     pause(&studio);
-    assert!(json_body(&request(&studio, "GET", "/api/state", None, None))
-        .get("tick")
-        .and_then(Value::as_u64)
-        .unwrap()
-        > 0);
+    assert!(
+        json_body(&request(&studio, "GET", "/api/state", None, None))
+            .get("tick")
+            .and_then(Value::as_u64)
+            .unwrap()
+            > 0
+    );
     assert_eq!(command(&studio, r#"{"cmd":"reset"}"#).status, 200);
     let state = json_body(&request(&studio, "GET", "/api/state", None, None));
     assert_eq!(state.get("tick").and_then(Value::as_u64), Some(0));

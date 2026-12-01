@@ -1,7 +1,7 @@
 //! Malformed route-codec hardening.
 
 use beacon_core::rng::Rng;
-use beacon_route::{DataPacket, Hello, Rerr, Rrep, Rreq, RoutePacket};
+use beacon_route::{DataPacket, Hello, Rerr, RoutePacket, Rrep, Rreq};
 use std::panic::{catch_unwind, AssertUnwindSafe};
 
 fn corpus() -> Vec<Vec<u8>> {

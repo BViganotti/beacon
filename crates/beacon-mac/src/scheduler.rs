@@ -41,9 +41,7 @@ impl MacConfig {
     /// Validate every MAC parameter.
     pub fn validate(&self) -> Result<(), MacConfigError> {
         self.queue.validate().map_err(MacConfigError::Queue)?;
-        self.backoff
-            .validate()
-            .map_err(MacConfigError::Backoff)?;
+        self.backoff.validate().map_err(MacConfigError::Backoff)?;
         if self.max_retries == 0 || self.max_retries > 16 {
             return Err(MacConfigError::Retries);
         }
@@ -234,9 +232,7 @@ impl MacNode {
         self.stats.queue_depth = self.queue.len();
         self.stats.max_queue_depth = self.stats.max_queue_depth.max(queue_stats.max_depth);
         self.stats.full_drops = queue_stats.full_drops;
-        self.stats.expired_drops = self
-            .own_expired
-            .saturating_add(queue_stats.expired_drops);
+        self.stats.expired_drops = self.own_expired.saturating_add(queue_stats.expired_drops);
         self.stats.disabled_drops = self.own_disabled;
         self.stats.in_flight = self.in_flight.is_some();
     }
@@ -277,7 +273,10 @@ impl MacScheduler {
             if !unique.insert(id) {
                 return Err(MacError::DuplicateNode(id));
             }
-            nodes.insert(id, MacNode::new(id, config).map_err(MacError::InvalidConfig)?);
+            nodes.insert(
+                id,
+                MacNode::new(id, config).map_err(MacError::InvalidConfig)?,
+            );
         }
         Ok(Self {
             config,
@@ -311,16 +310,8 @@ impl MacScheduler {
             return Err(MacError::Disabled(src));
         }
         let id = node.allocate_id();
-        let frame = Frame::new(
-            id,
-            src,
-            dst,
-            class,
-            now,
-            config.frame_ttl_ticks,
-            payload,
-        )
-        .map_err(MacError::Frame)?;
+        let frame = Frame::new(id, src, dst, class, now, config.frame_ttl_ticks, payload)
+            .map_err(MacError::Frame)?;
         let queued = node.queue.enqueue(frame);
         node.sync_stats();
         queued.map_err(|_| MacError::QueueFull(src))?;
@@ -422,8 +413,7 @@ impl MacScheduler {
             if success {
                 let delivered = outcome.map_or(0, |o| o.delivered.len() as u64);
                 node.stats.successes = node.stats.successes.saturating_add(1);
-                node.stats.delivered_copies =
-                    node.stats.delivered_copies.saturating_add(delivered);
+                node.stats.delivered_copies = node.stats.delivered_copies.saturating_add(delivered);
                 if frame.is_broadcast() {
                     node.stats.broadcasts = node.stats.broadcasts.saturating_add(1);
                 } else {
@@ -489,7 +479,9 @@ impl MacScheduler {
 
     /// Whether a node currently has a frame in flight.
     pub fn is_in_flight(&self, id: NodeId) -> bool {
-        self.nodes.get(&id).is_some_and(|node| node.in_flight.is_some())
+        self.nodes
+            .get(&id)
+            .is_some_and(|node| node.in_flight.is_some())
     }
 
     /// Remaining backoff slots for a node.
@@ -512,9 +504,7 @@ impl MacScheduler {
                 .failed_attempts
                 .saturating_add(node.stats.failed_attempts);
             total.retry_drops = total.retry_drops.saturating_add(node.stats.retry_drops);
-            total.expired_drops = total
-                .expired_drops
-                .saturating_add(node.stats.expired_drops);
+            total.expired_drops = total.expired_drops.saturating_add(node.stats.expired_drops);
             total.full_drops = total.full_drops.saturating_add(node.stats.full_drops);
             total.disabled_drops = total
                 .disabled_drops
@@ -806,7 +796,10 @@ mod tests {
                     }
                 })
                 .collect();
-            assert_eq!(first.complete_slot(tick, &outcomes), second.complete_slot(tick, &outcomes));
+            assert_eq!(
+                first.complete_slot(tick, &outcomes),
+                second.complete_slot(tick, &outcomes)
+            );
         }
         assert_eq!(first.aggregate_stats(), second.aggregate_stats());
     }
@@ -819,10 +812,7 @@ mod tests {
         let tx = sched.begin_slot(0);
         assert_eq!(tx.len(), 2);
         assert_eq!(sched.in_flight(), 2);
-        let report = sched.complete_slot(
-            0,
-            &[TxOutcome::unicast(1, 2), TxOutcome::unicast(2, 3)],
-        );
+        let report = sched.complete_slot(0, &[TxOutcome::unicast(1, 2), TxOutcome::unicast(2, 3)]);
         assert_eq!(report.successes, 2);
         assert_eq!(sched.total_pending(), 0);
     }

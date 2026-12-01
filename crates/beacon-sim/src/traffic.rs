@@ -1,8 +1,8 @@
 //! Deterministic constant-bit-rate traffic generation.
 
+use crate::scenario::FlowSpec;
 use beacon_core::rng::{mix64, Rng};
 use beacon_core::{NodeId, Tick};
-use crate::scenario::FlowSpec;
 
 /// One generated application packet ready for the routing layer.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -66,12 +66,8 @@ impl TrafficGenerator {
         for (index, state) in self.states.iter_mut().enumerate() {
             while state.next_tick <= now && state.next_tick < state.spec.end_tick {
                 let created = state.next_tick;
-                let payload = payload_for(
-                    self.seed,
-                    index as u64,
-                    state.seq,
-                    state.spec.payload_bytes,
-                );
+                let payload =
+                    payload_for(self.seed, index as u64, state.seq, state.spec.payload_bytes);
                 out.push(TrafficPacket {
                     flow: index,
                     src: state.spec.src,
@@ -195,8 +191,14 @@ mod tests {
             traffic.advance(now, &mut packets);
         }
         // Jitter is below 10, so nine or ten packets fit before tick 100.
-        assert!(packets.len() == 9 || packets.len() == 10, "{} packets", packets.len());
-        assert!(packets.iter().all(|p| p.created_tick >= 10 && p.created_tick < 100));
+        assert!(
+            packets.len() == 9 || packets.len() == 10,
+            "{} packets",
+            packets.len()
+        );
+        assert!(packets
+            .iter()
+            .all(|p| p.created_tick >= 10 && p.created_tick < 100));
         assert!(packets.iter().all(|p| p.payload.len() == 32));
         let seqs: Vec<u32> = packets.iter().map(|p| p.seq).collect();
         assert_eq!(seqs, (0..seqs.len() as u32).collect::<Vec<_>>());
@@ -273,7 +275,10 @@ mod tests {
         }
         assert_eq!(packets.iter().filter(|p| p.flow == 0).count(), 10);
         assert!((2..=3).contains(&packets.iter().filter(|p| p.flow == 1).count()));
-        assert!(packets.iter().filter(|p| p.flow == 1).all(|p| p.payload.len() == 16));
+        assert!(packets
+            .iter()
+            .filter(|p| p.flow == 1)
+            .all(|p| p.payload.len() == 16));
         assert_eq!(traffic.len(), 2);
         assert_eq!(traffic.flows().count(), 2);
     }

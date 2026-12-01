@@ -27,7 +27,11 @@ fn main() {
     let quick = std::env::args().any(|arg| arg == "--quick");
     let scale = if quick { 0.2 } else { 1.0 };
     println!("Beacon benchmark · release profile");
-    println!("machine: {} {}", std::env::consts::OS, std::env::consts::ARCH);
+    println!(
+        "machine: {} {}",
+        std::env::consts::OS,
+        std::env::consts::ARCH
+    );
     println!();
     let mut results: Vec<Measurement> = Vec::new();
 
@@ -98,9 +102,7 @@ fn main() {
         scaled(2_000, scale),
         1,
         || {
-            black_box(
-                beacon_sim::Scenario::from_json_str(black_box(&scenario_json)).unwrap(),
-            );
+            black_box(beacon_sim::Scenario::from_json_str(black_box(&scenario_json)).unwrap());
         },
     ));
 
@@ -197,8 +199,7 @@ fn main() {
         scaled(2_000, scale),
         64,
         || {
-            let mut scheduler =
-                MacScheduler::new(MacConfig::default(), &node_ids, 0xBEA0).unwrap();
+            let mut scheduler = MacScheduler::new(MacConfig::default(), &node_ids, 0xBEA0).unwrap();
             let mut rng = Rng::new(7);
             for tick in 0..64u64 {
                 for &src in &node_ids {
@@ -261,18 +262,16 @@ fn main() {
     for result in &results {
         println!(
             "{:<30} {:>9} {:>13.1} {:>14.0} {:>10.1}",
-            result.name,
-            result.unit,
-            result.ns_per_unit,
-            result.units_per_second,
-            result.total_ms
+            result.name, result.unit, result.ns_per_unit, result.units_per_second, result.total_ms
         );
     }
     println!();
     println!(
         "Method: warm-up then one timed loop per row; single process, single thread, release profile."
     );
-    println!("Units are semantic operations (one parse, one tick, one slot, ...), not loop iterations.");
+    println!(
+        "Units are semantic operations (one parse, one tick, one slot, ...), not loop iterations."
+    );
 }
 
 fn scaled(count: u64, scale: f64) -> u64 {

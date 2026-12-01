@@ -8,9 +8,7 @@ use beacon_core::stats::{percent, ratio, Ewma, Histogram};
 fn histogram_percentiles_are_monotonic_and_bounded() {
     let mut rng = Rng::new(0x5157);
     let mut histogram = Histogram::new();
-    let values: Vec<u64> = (0..10_000)
-        .map(|_| rng.below(5_000))
-        .collect();
+    let values: Vec<u64> = (0..10_000).map(|_| rng.below(5_000)).collect();
     for &value in &values {
         histogram.record(value);
     }
@@ -38,7 +36,10 @@ fn histogram_overflow_is_bounded() {
         histogram.record(u64::MAX);
     }
     assert_eq!(histogram.count(), 100);
-    assert_eq!(histogram.percentile(0.5), Some(Histogram::MAX_TRACKED as u64));
+    assert_eq!(
+        histogram.percentile(0.5),
+        Some(Histogram::MAX_TRACKED as u64)
+    );
     assert_eq!(histogram.max(), Some(u64::MAX));
 }
 

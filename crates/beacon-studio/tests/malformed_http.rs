@@ -32,7 +32,15 @@ fn one_thousand_random_http_requests_never_panic() {
 fn one_thousand_malformed_structured_requests_never_panic() {
     let mut rng = Rng::new(0x4854_5451);
     let methods = ["GET", "POST", "PUT", "DELETE", "get", "POSTING", ""];
-    let paths = ["/", "/api/state", "/assets/app.js", "http://x/y", "relative", "", "/a?b=c"];
+    let paths = [
+        "/",
+        "/api/state",
+        "/assets/app.js",
+        "http://x/y",
+        "relative",
+        "",
+        "/a?b=c",
+    ];
     for _ in 0..1000 {
         let method = methods[rng.below(methods.len() as u64) as usize];
         let path = paths[rng.below(paths.len() as u64) as usize];
@@ -53,7 +61,9 @@ fn one_thousand_malformed_structured_requests_never_panic() {
         }
         raw.push_str("\r\n");
         raw.push_str(&body);
-        match catch_unwind(AssertUnwindSafe(|| read_request(&mut Cursor::new(raw.into_bytes())))) {
+        match catch_unwind(AssertUnwindSafe(|| {
+            read_request(&mut Cursor::new(raw.into_bytes()))
+        })) {
             Ok(_) => {}
             Err(_) => panic!("http parser panicked on structured input"),
         }

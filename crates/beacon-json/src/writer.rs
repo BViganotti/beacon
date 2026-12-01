@@ -178,10 +178,7 @@ mod tests {
             to_string(&Value::String("a\"b\\c\n\t\u{1}".into())),
             "\"a\\\"b\\\\c\\n\\t\\u0001\""
         );
-        assert_eq!(
-            to_string(&Value::String("héllo ☃".into())),
-            "\"héllo ☃\""
-        );
+        assert_eq!(to_string(&Value::String("héllo ☃".into())), "\"héllo ☃\"");
     }
 
     #[test]

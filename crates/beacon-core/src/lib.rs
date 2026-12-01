@@ -6,8 +6,8 @@
 #![deny(missing_docs)]
 
 pub mod limits;
-pub mod rng;
 pub mod ring;
+pub mod rng;
 pub mod stats;
 
 /// A node identifier. Beacon supports at most [`MAX_NODES`] nodes.

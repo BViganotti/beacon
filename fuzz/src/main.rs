@@ -172,7 +172,7 @@ fn fuzz_scenario(rng: &mut Rng, base: &[u8]) {
 }
 
 fn valid_route_packets() -> Vec<Vec<u8>> {
-    use beacon_route::{DataPacket, Hello, Rerr, Rrep, Rreq, RoutePacket};
+    use beacon_route::{DataPacket, Hello, Rerr, RoutePacket, Rrep, Rreq};
     [
         RoutePacket::Rreq(Rreq {
             origin: 1,
@@ -266,7 +266,10 @@ fn fuzz_mac(rng: &mut Rng) {
             .iter()
             .map(|transmission| {
                 if rng.chance(0.7) {
-                    beacon_mac::TxOutcome::unicast(transmission.src, transmission.dst().unwrap_or(0))
+                    beacon_mac::TxOutcome::unicast(
+                        transmission.src,
+                        transmission.dst().unwrap_or(0),
+                    )
                 } else {
                     beacon_mac::TxOutcome::failed(transmission.src)
                 }

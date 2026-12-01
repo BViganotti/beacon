@@ -25,7 +25,10 @@ fn path_loss_matches_independent_formula() {
             config.ref_loss_db,
         );
         let actual = config.path_loss_db(distance);
-        assert!((actual - expected).abs() < 1e-9, "{distance}: {actual} vs {expected}");
+        assert!(
+            (actual - expected).abs() < 1e-9,
+            "{distance}: {actual} vs {expected}"
+        );
     }
 }
 

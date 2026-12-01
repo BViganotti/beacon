@@ -34,7 +34,14 @@ fn fail_and_restore_events_clear_state() {
     assert_eq!(node.queue_depth, 0);
     sim.run_for(401);
     let snapshot = sim.snapshot();
-    assert!(snapshot.nodes.iter().find(|node| node.id == 6).unwrap().alive);
+    assert!(
+        snapshot
+            .nodes
+            .iter()
+            .find(|node| node.id == 6)
+            .unwrap()
+            .alive
+    );
 }
 
 #[test]

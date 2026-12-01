@@ -52,13 +52,7 @@ fn aggregate_counters_equal_the_sum_of_nodes() {
     let mut rng = Rng::new(91);
     for tick in 0..300u64 {
         for &id in &ids {
-            let _ = scheduler.submit(
-                id,
-                Some((id + 1) % 12),
-                PacketClass::Data,
-                vec![0; 8],
-                tick,
-            );
+            let _ = scheduler.submit(id, Some((id + 1) % 12), PacketClass::Data, vec![0; 8], tick);
         }
         let tx = scheduler.begin_slot(tick);
         let outcomes: Vec<TxOutcome> = tx
@@ -89,7 +83,10 @@ fn aggregate_counters_equal_the_sum_of_nodes() {
     assert_eq!(aggregate.successes, successes);
     assert_eq!(aggregate.failed_attempts, failed);
     assert_eq!(aggregate.max_queue_depth, max_depth);
-    assert_eq!(aggregate.attempts, aggregate.successes + aggregate.failed_attempts);
+    assert_eq!(
+        aggregate.attempts,
+        aggregate.successes + aggregate.failed_attempts
+    );
 }
 
 #[test]
@@ -111,28 +108,18 @@ fn queue_priority_holds_with_large_queues() {
     let mut queue = MacQueue::new(QueueConfig::default()).unwrap();
     for id in 0..48u64 {
         queue
-            .enqueue(beacon_mac::Frame::new(
-                id,
-                0,
-                Some(1),
-                PacketClass::Data,
-                0,
-                100,
-                vec![0; 8],
-            ).unwrap())
+            .enqueue(
+                beacon_mac::Frame::new(id, 0, Some(1), PacketClass::Data, 0, 100, vec![0; 8])
+                    .unwrap(),
+            )
             .unwrap();
     }
     for id in 48..64u64 {
         queue
-            .enqueue(beacon_mac::Frame::new(
-                id,
-                0,
-                None,
-                PacketClass::Control,
-                0,
-                100,
-                vec![0; 8],
-            ).unwrap())
+            .enqueue(
+                beacon_mac::Frame::new(id, 0, None, PacketClass::Control, 0, 100, vec![0; 8])
+                    .unwrap(),
+            )
             .unwrap();
     }
     let mut seen_control = 0;

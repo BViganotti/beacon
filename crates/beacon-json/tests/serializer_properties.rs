@@ -87,7 +87,10 @@ fn deeply_nested_constructs_degrade_without_panicking() {
     }
     assert_eq!(to_string(&value), "null");
     assert_eq!(to_string_pretty(&value), "null");
-    assert_eq!(beacon_json::try_to_string(&value), Err(beacon_json::WriteError::TooDeep));
+    assert_eq!(
+        beacon_json::try_to_string(&value),
+        Err(beacon_json::WriteError::TooDeep)
+    );
 }
 
 #[test]

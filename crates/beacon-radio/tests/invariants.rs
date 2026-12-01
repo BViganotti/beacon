@@ -1,9 +1,7 @@
 //! Property-style invariants for the radio and topology layer.
 
 use beacon_core::rng::Rng;
-use beacon_radio::{
-    LinkGraph, NodeRadio, Obstacle, ObstacleShape, RadioConfig, Vec2,
-};
+use beacon_radio::{LinkGraph, NodeRadio, Obstacle, ObstacleShape, RadioConfig, Vec2};
 
 fn random_topology(seed: u64) -> LinkGraph {
     let mut rng = Rng::new(seed);

@@ -81,10 +81,7 @@ impl Jammer {
 
     /// Validate geometry, power and window.
     pub fn validate(&self) -> Result<(), JammerError> {
-        if !self.pos.is_finite()
-            || !self.radius_m.is_finite()
-            || !self.power_dbm.is_finite()
-        {
+        if !self.pos.is_finite() || !self.radius_m.is_finite() || !self.power_dbm.is_finite() {
             return Err(JammerError::NonFinite);
         }
         if self.radius_m <= 0.0 {

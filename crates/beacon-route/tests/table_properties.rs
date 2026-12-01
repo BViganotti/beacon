@@ -67,10 +67,7 @@ fn invalid_and_expired_candidates_are_ignored() {
         RouteUpdate::Ignored
     );
     assert_eq!(
-        table.insert(
-            entry(1, 2, beacon_route::MAX_WIRE_HOPS + 1, 100, 1, 100),
-            0
-        ),
+        table.insert(entry(1, 2, beacon_route::MAX_WIRE_HOPS + 1, 100, 1, 100), 0),
         RouteUpdate::Ignored
     );
     assert_eq!(
@@ -145,7 +142,10 @@ fn newer_rerr_does_not_clear_a_newer_route() {
         20,
         100,
     );
-    assert!(node.has_route(3, 20), "older error must not clear newer route");
+    assert!(
+        node.has_route(3, 20),
+        "older error must not clear newer route"
+    );
     node.on_packet(
         1,
         RoutePacket::Rerr(Rerr {

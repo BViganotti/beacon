@@ -4,9 +4,7 @@
 //! non-finite numbers and enforces the limits from `beacon_core::limits`.
 
 use super::Value;
-use beacon_core::limits::{
-    MAX_JSON_BYTES, MAX_JSON_DEPTH, MAX_JSON_VALUES, MAX_STRING_BYTES,
-};
+use beacon_core::limits::{MAX_JSON_BYTES, MAX_JSON_DEPTH, MAX_JSON_VALUES, MAX_STRING_BYTES};
 use std::collections::BTreeMap;
 use std::fmt;
 
@@ -304,14 +302,10 @@ impl<'a> Parser<'a> {
                                 }
                                 let second = self.parse_hex4()?;
                                 if !(0xDC00..=0xDFFF).contains(&second) {
-                                    return Err(JsonError::new(
-                                        self.pos,
-                                        "invalid low surrogate",
-                                    ));
+                                    return Err(JsonError::new(self.pos, "invalid low surrogate"));
                                 }
                                 0x10000
-                                    + (((first as u32 - 0xD800) << 10)
-                                        | (second as u32 - 0xDC00))
+                                    + (((first as u32 - 0xD800) << 10) | (second as u32 - 0xDC00))
                             } else if (0xDC00..=0xDFFF).contains(&first) {
                                 return Err(JsonError::new(
                                     self.pos,
@@ -338,8 +332,7 @@ impl<'a> Parser<'a> {
                 return Err(JsonError::new(start, "string exceeds size limit"));
             }
         }
-        String::from_utf8(bytes)
-            .map_err(|_| JsonError::new(start, "string is not valid UTF-8"))
+        String::from_utf8(bytes).map_err(|_| JsonError::new(start, "string is not valid UTF-8"))
     }
 
     fn parse_hex4(&mut self) -> Result<u16, JsonError> {
@@ -422,8 +415,7 @@ mod tests {
     #[test]
     fn rejects_malformed_numbers() {
         for text in [
-            "01", "-", "+1", ".5", "1.", "1e", "1e+", "--1", "NaN", "Infinity",
-            "1e99999", "00",
+            "01", "-", "+1", ".5", "1.", "1e", "1e+", "--1", "NaN", "Infinity", "1e99999", "00",
         ] {
             assert!(parse_str(text).is_err(), "accepted {text}");
         }

@@ -112,17 +112,16 @@ pub fn read_request<R: Read>(reader: &mut R) -> Result<Request, HttpError> {
         return Err(HttpError::new(400, "invalid request target"));
     }
     if target.chars().any(|c| c.is_control()) {
-        return Err(HttpError::new(400, "request target contains control characters"));
+        return Err(HttpError::new(
+            400,
+            "request target contains control characters",
+        ));
     }
     let (raw_path, raw_query) = match target.split_once('?') {
         Some((path, query)) => (path, Some(query)),
         None => (target, None),
     };
-    let path = if raw_path.is_empty() {
-        "/"
-    } else {
-        raw_path
-    };
+    let path = if raw_path.is_empty() { "/" } else { raw_path };
     if path.len() > 2048 {
         return Err(HttpError::new(414, "path too long"));
     }
@@ -381,7 +380,8 @@ mod tests {
 
     #[test]
     fn parses_simple_get() {
-        let request = parse_raw(b"GET /api/state?token=abc&x=1 HTTP/1.1\r\nHost: x\r\n\r\n").unwrap();
+        let request =
+            parse_raw(b"GET /api/state?token=abc&x=1 HTTP/1.1\r\nHost: x\r\n\r\n").unwrap();
         assert_eq!(request.method, "GET");
         assert_eq!(request.path, "/api/state");
         assert_eq!(request.query_get("token"), Some("abc"));
@@ -472,8 +472,7 @@ mod tests {
         let mut out = Vec::new();
         write_response(
             &mut out,
-            &Response::new(200, "text/plain", "hello".as_bytes().to_vec())
-                .header("X-Custom", "1"),
+            &Response::new(200, "text/plain", "hello".as_bytes().to_vec()).header("X-Custom", "1"),
         )
         .unwrap();
         let text = String::from_utf8(out).unwrap();

@@ -22,13 +22,18 @@ fn launcher_starts_a_reachable_studio_without_opening_a_browser() {
     let mut reader = BufReader::new(stdout);
     let mut first = String::new();
     reader.read_line(&mut first).expect("launcher prints a URL");
-    assert!(first.starts_with("BEACON_URL="), "unexpected line {first:?}");
+    assert!(
+        first.starts_with("BEACON_URL="),
+        "unexpected line {first:?}"
+    );
     let url = first.trim().split('=').nth(1).unwrap().to_string();
     assert!(url.starts_with("http://127.0.0.1:"));
     let without_scheme = url.trim_start_matches("http://");
     let authority = without_scheme.split('/').next().unwrap();
     let mut stream = TcpStream::connect(authority).expect("studio is reachable");
-    stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
     stream
         .write_all(b"GET /api/health HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n")
         .unwrap();

@@ -1,8 +1,8 @@
 //! Scenario model, JSON parsing, validation and built-in examples.
 
 use beacon_core::limits::{
-    MAX_DURATION_TICKS, MAX_EVENTS, MAX_FLOWS, MAX_JAMMERS, MAX_LABEL_BYTES,
-    MAX_OBSTACLES, MAX_PAYLOAD_BYTES, MAX_SCENARIO_BYTES,
+    MAX_DURATION_TICKS, MAX_EVENTS, MAX_FLOWS, MAX_JAMMERS, MAX_LABEL_BYTES, MAX_OBSTACLES,
+    MAX_PAYLOAD_BYTES, MAX_SCENARIO_BYTES,
 };
 use beacon_core::{NodeId, MAX_NODES};
 use beacon_json::{parse, to_string, to_string_pretty, Value};
@@ -204,7 +204,14 @@ impl Scenario {
             return Err(ScenarioError::new("$", "scenario exceeds size limit"));
         }
         let value = parse(bytes).map_err(|error| {
-            ScenarioError::new("$", if error.message().is_empty() { "invalid json" } else { error.message() })
+            ScenarioError::new(
+                "$",
+                if error.message().is_empty() {
+                    "invalid json"
+                } else {
+                    error.message()
+                },
+            )
         })?;
         Self::from_value(&value)
     }
@@ -218,8 +225,7 @@ impl Scenario {
     pub fn from_value(root: &Value) -> Result<Self, ScenarioError> {
         let object = expect_object(root, "$")?;
         check_keys(object, ROOT_KEYS, "$")?;
-        let name = optional_string(object, "name", "$")?
-            .unwrap_or_else(|| "Untitled".to_string());
+        let name = optional_string(object, "name", "$")?.unwrap_or_else(|| "Untitled".to_string());
         let description = optional_string(object, "description", "$")?
             .unwrap_or_else(|| "Beacon mesh scenario".to_string());
         let seed = optional_u64(object, "seed", "$")?.unwrap_or(1);
@@ -300,7 +306,10 @@ impl Scenario {
     pub fn validate(&self) -> Result<(), ScenarioError> {
         validate_label(&self.name, "$.name", false)?;
         if self.description.chars().count() > MAX_DESCRIPTION_BYTES {
-            return Err(ScenarioError::new("$.description", "description is too long"));
+            return Err(ScenarioError::new(
+                "$.description",
+                "description is too long",
+            ));
         }
         if self.description.chars().any(|c| c.is_control()) {
             return Err(ScenarioError::new(
@@ -312,7 +321,10 @@ impl Scenario {
             return Err(ScenarioError::new("$.area.width", "width is out of range"));
         }
         if !(100.0..=10_000.0).contains(&self.height) || !self.height.is_finite() {
-            return Err(ScenarioError::new("$.area.height", "height is out of range"));
+            return Err(ScenarioError::new(
+                "$.area.height",
+                "height is out of range",
+            ));
         }
         if self.duration_ticks == 0 || self.duration_ticks > MAX_DURATION_TICKS {
             return Err(ScenarioError::new(
@@ -337,7 +349,10 @@ impl Scenario {
             .map_err(|error| ScenarioError::new("$.route", route_error_message(error)))?;
 
         if self.nodes.is_empty() {
-            return Err(ScenarioError::new("$.nodes", "at least one node is required"));
+            return Err(ScenarioError::new(
+                "$.nodes",
+                "at least one node is required",
+            ));
         }
         if self.nodes.len() > MAX_NODES {
             return Err(ScenarioError::new("$.nodes", "too many nodes"));
@@ -496,11 +511,17 @@ impl Scenario {
         let mut radio = Value::object();
         radio.insert("tx_power_dbm", Value::from(self.radio.tx_power_dbm));
         radio.insert("antenna_gain_db", Value::from(self.radio.antenna_gain_db));
-        radio.insert("path_loss_exponent", Value::from(self.radio.path_loss_exponent));
+        radio.insert(
+            "path_loss_exponent",
+            Value::from(self.radio.path_loss_exponent),
+        );
         radio.insert("ref_distance_m", Value::from(self.radio.ref_distance_m));
         radio.insert("ref_loss_db", Value::from(self.radio.ref_loss_db));
         radio.insert("noise_floor_dbm", Value::from(self.radio.noise_floor_dbm));
-        radio.insert("sinr_threshold_db", Value::from(self.radio.sinr_threshold_db));
+        radio.insert(
+            "sinr_threshold_db",
+            Value::from(self.radio.sinr_threshold_db),
+        );
         radio.insert("min_quality", Value::from(self.radio.min_quality));
         radio.insert("max_range_m", Value::from(self.radio.max_range_m));
         root.insert("radio", radio);
@@ -687,18 +708,20 @@ const ROOT_KEYS: &[&str] = &[
 fn parse_node(value: &Value, index: usize, radio: &RadioConfig) -> Result<NodeSpec, ScenarioError> {
     let path = format!("$.nodes[{index}]");
     let object = expect_object(value, &path)?;
-    check_keys(object, &["id", "name", "x", "y", "tx_power_dbm", "antenna_gain_db"], &path)?;
+    check_keys(
+        object,
+        &["id", "name", "x", "y", "tx_power_dbm", "antenna_gain_db"],
+        &path,
+    )?;
     let id = required_u64(object, "id", &path)?;
     if id >= MAX_NODES as u64 {
         return Err(ScenarioError::new(path, "node id is out of range"));
     }
-    let name = optional_string(object, "name", &path)?
-        .unwrap_or_else(|| format!("N{id}"));
+    let name = optional_string(object, "name", &path)?.unwrap_or_else(|| format!("N{id}"));
     let x = required_f64(object, "x", &path)?;
     let y = required_f64(object, "y", &path)?;
     let tx = optional_f64(object, "tx_power_dbm", &path)?.unwrap_or(radio.tx_power_dbm);
-    let gain = optional_f64(object, "antenna_gain_db", &path)?
-        .unwrap_or(radio.antenna_gain_db);
+    let gain = optional_f64(object, "antenna_gain_db", &path)?.unwrap_or(radio.antenna_gain_db);
     Ok(NodeSpec {
         id: id as NodeId,
         name,
@@ -930,7 +953,10 @@ fn parse_jammers(value: &Value) -> Result<Vec<Jammer>, ScenarioError> {
             &path,
         )?;
         let id = optional_u64(object, "id", &path)?.unwrap_or(index as u64) as u32;
-        let pos = Vec2::new(required_f64(object, "x", &path)?, required_f64(object, "y", &path)?);
+        let pos = Vec2::new(
+            required_f64(object, "x", &path)?,
+            required_f64(object, "y", &path)?,
+        );
         let radius = required_f64(object, "radius", &path)?;
         let power = required_f64(object, "power_dbm", &path)?;
         let start = optional_u64(object, "start", &path)?.unwrap_or(0);
@@ -1000,10 +1026,7 @@ fn check_keys(
 ) -> Result<(), ScenarioError> {
     for key in object.keys() {
         if !allowed.contains(&key.as_str()) {
-            return Err(ScenarioError::new(
-                format!("{path}.{key}"),
-                "unknown field",
-            ));
+            return Err(ScenarioError::new(format!("{path}.{key}"), "unknown field"));
         }
     }
     Ok(())
@@ -1061,10 +1084,9 @@ fn optional_u64(
     path: &str,
 ) -> Result<Option<u64>, ScenarioError> {
     match object.get(key) {
-        Some(value) => value
-            .as_u64()
-            .map(Some)
-            .ok_or_else(|| ScenarioError::new(format!("{path}.{key}"), "expected an unsigned integer")),
+        Some(value) => value.as_u64().map(Some).ok_or_else(|| {
+            ScenarioError::new(format!("{path}.{key}"), "expected an unsigned integer")
+        }),
         None => Ok(None),
     }
 }
@@ -1263,7 +1285,11 @@ mod tests {
             scenario.validate().unwrap();
             let text = scenario.to_json_string();
             let reparsed = Scenario::from_json_str(&text).expect("roundtrip parses");
-            assert_eq!(reparsed, scenario, "roundtrip mismatch for {}", scenario.name);
+            assert_eq!(
+                reparsed, scenario,
+                "roundtrip mismatch for {}",
+                scenario.name
+            );
         }
     }
 
@@ -1371,8 +1397,7 @@ mod tests {
                         bytes.remove(index);
                     }
                     1 => {
-                        bytes[index] =
-                            alphabet[rng.below(alphabet.len() as u64) as usize];
+                        bytes[index] = alphabet[rng.below(alphabet.len() as u64) as usize];
                     }
                     _ => {
                         bytes.truncate(index.max(1));
@@ -1382,7 +1407,9 @@ mod tests {
             match Scenario::from_json(&bytes) {
                 Ok(scenario) => {
                     accepted += 1;
-                    scenario.validate().expect("accepted scenario must validate");
+                    scenario
+                        .validate()
+                        .expect("accepted scenario must validate");
                 }
                 Err(error) => assert!(!error.message().is_empty()),
             }

@@ -1,8 +1,6 @@
 //! A materialized topology of radio nodes, obstacles and link budgets.
 
-use super::model::{
-    compute_link, link_cost, LinkBudget, NodeRadio, RadioConfig, RadioConfigError,
-};
+use super::model::{compute_link, link_cost, LinkBudget, NodeRadio, RadioConfig, RadioConfigError};
 use super::obstacle::{validate_obstacles, Obstacle, ObstacleError};
 use beacon_core::NodeId;
 use beacon_core::MAX_NODES;
@@ -146,7 +144,10 @@ impl LinkGraph {
         if !self.is_usable(a, b) {
             return None;
         }
-        Some(self.link_budget(a, b).map_or(2000, |link| link_cost(link.quality)))
+        Some(
+            self.link_budget(a, b)
+                .map_or(2000, |link| link_cost(link.quality)),
+        )
     }
 
     /// Sorted usable neighbours of a node.
@@ -452,7 +453,12 @@ mod tests {
     #[test]
     fn complete_graph_has_expected_link_count() {
         let radios: Vec<_> = (0..16)
-            .map(|id| NodeRadio::new(id, Vec2::new((id as f64 % 4.0) * 30.0, (id as f64 / 4.0) * 30.0)))
+            .map(|id| {
+                NodeRadio::new(
+                    id,
+                    Vec2::new((id as f64 % 4.0) * 30.0, (id as f64 / 4.0) * 30.0),
+                )
+            })
             .collect();
         let graph = LinkGraph::new(RadioConfig::default(), radios, Vec::new()).unwrap();
         assert_eq!(graph.link_count(), 16 * 15 / 2);

@@ -14,8 +14,8 @@ pub use metrics::{
     DropCause, MacTotals, MetricSample, Metrics, NodeGauge, NodeHealth, RouteTotals,
 };
 pub use scenario::{
-    builtin_scenario, builtin_scenarios, demo_scenario, EventAction, FlowSpec, NodeSpec,
-    Scenario, ScenarioError, ScenarioEvent,
+    builtin_scenario, builtin_scenarios, demo_scenario, EventAction, FlowSpec, NodeSpec, Scenario,
+    ScenarioError, ScenarioEvent,
 };
 pub use snapshot::{
     FlowSnapshot, LinkSnapshot, MetricsSnapshot, NodeSnapshot, RecentPacket, ScenarioInfo,

@@ -8,7 +8,7 @@ pub mod node;
 pub mod table;
 
 pub use codec::{
-    CodecError, DataPacket, Hello, Rerr, Rrep, Rreq, RoutePacket, MAX_COST, MAX_PACKET_BYTES,
+    CodecError, DataPacket, Hello, Rerr, RoutePacket, Rrep, Rreq, MAX_COST, MAX_PACKET_BYTES,
     MAX_WIRE_HOPS,
 };
 pub use config::{RouteConfig, RouteConfigError};

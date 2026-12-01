@@ -27,7 +27,10 @@ fn one_thousand_malformed_scenarios_never_panic() {
                     bytes[position] = alphabet[rng.below(alphabet.len() as u64) as usize];
                 }
                 2 => {
-                    bytes.insert(position, alphabet[rng.below(alphabet.len() as u64) as usize]);
+                    bytes.insert(
+                        position,
+                        alphabet[rng.below(alphabet.len() as u64) as usize],
+                    );
                 }
                 _ => {
                     bytes.truncate(position.max(1));
@@ -38,15 +41,18 @@ fn one_thousand_malformed_scenarios_never_panic() {
         match result {
             Ok(Ok(scenario)) => {
                 accepted += 1;
-                scenario
-                    .validate()
-                    .unwrap_or_else(|error| panic!("case {index} accepted invalid scenario: {error}"));
+                scenario.validate().unwrap_or_else(|error| {
+                    panic!("case {index} accepted invalid scenario: {error}")
+                });
             }
             Ok(Err(error)) => assert!(!error.to_string().is_empty()),
             Err(_) => panic!("scenario parser panicked on case {index}"),
         }
     }
-    assert!(accepted < 1000, "the mutation corpus produced only valid documents");
+    assert!(
+        accepted < 1000,
+        "the mutation corpus produced only valid documents"
+    );
 }
 
 #[test]
@@ -63,7 +69,9 @@ fn one_thousand_random_scenario_documents_never_panic() {
         match catch_unwind(AssertUnwindSafe(|| Scenario::from_json(&bytes))) {
             Ok(Ok(scenario)) => {
                 accepted += 1;
-                scenario.validate().expect("accepted scenario must validate");
+                scenario
+                    .validate()
+                    .expect("accepted scenario must validate");
             }
             Ok(Err(_)) => {}
             Err(_) => panic!("scenario parser panicked on random document"),
@@ -117,7 +125,10 @@ fn deeply_nested_and_oversized_inputs_fail_without_panic() {
     assert!(Scenario::from_json(nested.as_bytes()).is_err());
     let huge = vec![b' '; beacon_core::limits::MAX_SCENARIO_BYTES + 1];
     assert!(Scenario::from_json(&huge).is_err());
-    let oversized_string = format!("\"{}\"", "x".repeat(beacon_core::limits::MAX_STRING_BYTES + 10));
+    let oversized_string = format!(
+        "\"{}\"",
+        "x".repeat(beacon_core::limits::MAX_STRING_BYTES + 10)
+    );
     assert!(parse(oversized_string.as_bytes()).is_err());
 }
 

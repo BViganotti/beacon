@@ -8,6 +8,4 @@ pub mod http;
 pub mod server;
 
 pub use assets::{find as find_asset, Asset, ASSETS, INDEX_HTML};
-pub use server::{
-    generate_token, start, StudioConfig, StudioError, StudioHandle,
-};
+pub use server::{generate_token, start, StudioConfig, StudioError, StudioHandle};

@@ -220,7 +220,10 @@ impl MacQueue {
 
     /// Whether any queued frame belongs to `src`.
     pub fn contains_src(&self, src: NodeId) -> bool {
-        self.control.iter().chain(self.data.iter()).any(|f| f.src == src)
+        self.control
+            .iter()
+            .chain(self.data.iter())
+            .any(|f| f.src == src)
     }
 }
 
@@ -279,7 +282,8 @@ mod tests {
             Err(QueueError::Full)
         );
         for id in 0..2 {
-            q.enqueue(frame(id + 10, PacketClass::Data, 0, 100)).unwrap();
+            q.enqueue(frame(id + 10, PacketClass::Data, 0, 100))
+                .unwrap();
         }
         assert_eq!(
             q.enqueue(frame(19, PacketClass::Data, 0, 100)),

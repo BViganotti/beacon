@@ -273,9 +273,7 @@ impl Hub {
         if inner.version > last_version {
             return Some((inner.version, inner.cached.clone()));
         }
-        let result = self
-            .cv
-            .wait_timeout(inner, Duration::from_millis(500));
+        let result = self.cv.wait_timeout(inner, Duration::from_millis(500));
         inner = match result {
             Ok((guard, _)) => guard,
             Err(poisoned) => poisoned.into_inner().0,
@@ -382,7 +380,11 @@ impl Hub {
             "add_jammer" => {
                 let id = object
                     .get("id")
-                    .map(|value| value.as_u64().ok_or_else(|| "invalid jammer id".to_string()))
+                    .map(|value| {
+                        value
+                            .as_u64()
+                            .ok_or_else(|| "invalid jammer id".to_string())
+                    })
                     .transpose()?
                     .unwrap_or_else(|| {
                         inner
@@ -403,7 +405,9 @@ impl Hub {
                 {
                     return Err("jammer centre is outside the map".to_string());
                 }
-                if radius <= 0.0 || radius > inner.sim.scenario().width.max(inner.sim.scenario().height) {
+                if radius <= 0.0
+                    || radius > inner.sim.scenario().width.max(inner.sim.scenario().height)
+                {
                     return Err("jammer radius is out of range".to_string());
                 }
                 let start = object
@@ -419,9 +423,17 @@ impl Hub {
                 if start >= end {
                     return Err("jammer window is empty".to_string());
                 }
-                let jammer = Jammer::new(id.min(u32::MAX as u64) as u32, beacon_radio::Vec2::new(x, y), radius, power)
-                    .with_window(start, end);
-                inner.sim.add_jammer(jammer).map_err(|error| error.to_string())?;
+                let jammer = Jammer::new(
+                    id.min(u32::MAX as u64) as u32,
+                    beacon_radio::Vec2::new(x, y),
+                    radius,
+                    power,
+                )
+                .with_window(start, end);
+                inner
+                    .sim
+                    .add_jammer(jammer)
+                    .map_err(|error| error.to_string())?;
             }
             "remove_jammer" => {
                 let id = get_u64(object, "id")?;
@@ -556,12 +568,7 @@ fn sim_loop(hub: Arc<Hub>, shutdown: Arc<AtomicBool>) {
     }
 }
 
-fn server_loop(
-    listener: TcpListener,
-    hub: Arc<Hub>,
-    token: String,
-    shutdown: Arc<AtomicBool>,
-) {
+fn server_loop(listener: TcpListener, hub: Arc<Hub>, token: String, shutdown: Arc<AtomicBool>) {
     let connections = Arc::new(AtomicUsize::new(0));
     while !shutdown.load(Ordering::SeqCst) {
         match listener.accept() {
@@ -572,7 +579,11 @@ fn server_loop(
                     let mut stream = stream;
                     let _ = http::write_response(
                         &mut stream,
-                        &Response::new(503, "text/plain; charset=utf-8", "server busy".as_bytes().to_vec()),
+                        &Response::new(
+                            503,
+                            "text/plain; charset=utf-8",
+                            "server busy".as_bytes().to_vec(),
+                        ),
                     );
                     continue;
                 }
@@ -717,7 +728,9 @@ fn handle_connection(mut stream: TcpStream, hub: &Hub, token: &str, shutdown: &A
                 send_text(&mut stream, 401, "unauthorized");
                 return;
             }
-            let node = request.query_get("node").and_then(|value| value.parse::<u32>().ok());
+            let node = request
+                .query_get("node")
+                .and_then(|value| value.parse::<u32>().ok());
             match node {
                 Some(node) => match hub.routes(node) {
                     Some(value) => send_json(&mut stream, 200, &value),
@@ -756,8 +769,7 @@ fn handle_connection(mut stream: TcpStream, hub: &Hub, token: &str, shutdown: &A
 fn is_get_path(path: &str) -> bool {
     matches!(
         path,
-        "/"
-            | "/index.html"
+        "/" | "/index.html"
             | "/api/health"
             | "/api/state"
             | "/api/scenarios"
@@ -802,7 +814,9 @@ fn is_local_host(request: &Request) -> bool {
         }
     } else {
         match host.rsplit_once(':') {
-            Some((address, port)) if !port.is_empty() && port.chars().all(|c| c.is_ascii_digit()) => {
+            Some((address, port))
+                if !port.is_empty() && port.chars().all(|c| c.is_ascii_digit()) =>
+            {
                 address.to_string()
             }
             _ => host.to_string(),
@@ -815,7 +829,11 @@ fn is_local_host(request: &Request) -> bool {
 }
 
 fn send_text(stream: &mut TcpStream, status: u16, text: &str) {
-    let response = Response::new(status, "text/plain; charset=utf-8", text.as_bytes().to_vec());
+    let response = Response::new(
+        status,
+        "text/plain; charset=utf-8",
+        text.as_bytes().to_vec(),
+    );
     let _ = http::write_response(stream, &response);
 }
 

@@ -245,7 +245,10 @@ impl NodeRadio {
 
     /// Validate position and radio parameters.
     pub fn validate(&self) -> Result<(), RadioConfigError> {
-        if !self.pos.is_finite() || !self.tx_power_dbm.is_finite() || !self.antenna_gain_db.is_finite() {
+        if !self.pos.is_finite()
+            || !self.tx_power_dbm.is_finite()
+            || !self.antenna_gain_db.is_finite()
+        {
             return Err(RadioConfigError::NonFinite);
         }
         if !(-30.0..=60.0).contains(&self.tx_power_dbm) {

@@ -5,9 +5,7 @@
 //! simulator executes the actions. This boundary keeps routing testable in a
 //! mesh harness as well as inside the full simulation.
 
-use super::codec::{
-    DataPacket, Hello, Rerr, Rrep, Rreq, RoutePacket, MAX_COST, MAX_WIRE_HOPS,
-};
+use super::codec::{DataPacket, Hello, Rerr, RoutePacket, Rrep, Rreq, MAX_COST, MAX_WIRE_HOPS};
 use super::config::{RouteConfig, RouteConfigError};
 use super::table::{RouteEntry, RouteState, RouteTable, RouteUpdate};
 use beacon_core::limits::{MAX_PAYLOAD_BYTES, MAX_ROUTE_ENTRIES};
@@ -237,9 +235,7 @@ impl RouteStats {
             .saturating_add(other.neighbor_timeouts);
         self.table_ignores = self.table_ignores.saturating_add(other.table_ignores);
         self.pending_queued = self.pending_queued.saturating_add(other.pending_queued);
-        self.pending_flushed = self
-            .pending_flushed
-            .saturating_add(other.pending_flushed);
+        self.pending_flushed = self.pending_flushed.saturating_add(other.pending_flushed);
         self.discovery_failures = self
             .discovery_failures
             .saturating_add(other.discovery_failures);
@@ -406,10 +402,7 @@ impl RouteNode {
         now: Tick,
     ) -> Vec<RouteAction> {
         let mut actions = Vec::new();
-        if target == self.id
-            || target as usize >= MAX_NODES
-            || payload.len() > MAX_PAYLOAD_BYTES
-        {
+        if target == self.id || target as usize >= MAX_NODES || payload.len() > MAX_PAYLOAD_BYTES {
             self.stats.data_dropped = self.stats.data_dropped.saturating_add(1);
             actions.push(RouteAction::Drop(RouteDrop {
                 origin: self.id,
@@ -421,7 +414,16 @@ impl RouteNode {
             return actions;
         }
         if let Some(route) = self.table.lookup(target, now).copied() {
-            self.send_data(target, route.next_hop, flow, seq, now, now, payload, &mut actions);
+            self.send_data(
+                target,
+                route.next_hop,
+                flow,
+                seq,
+                now,
+                now,
+                payload,
+                &mut actions,
+            );
             return actions;
         }
         if self.pending.len() >= self.config.pending_capacity {
@@ -471,9 +473,9 @@ impl RouteNode {
                     seq: self.hello_seq,
                 }),
             }));
-            self.next_hello = now.saturating_add(self.hello_period()).saturating_add(
-                u64::from(self.hello_seq % 5).saturating_mul(3),
-            );
+            self.next_hello = now
+                .saturating_add(self.hello_period())
+                .saturating_add(u64::from(self.hello_seq % 5).saturating_mul(3));
         }
         actions
     }
@@ -511,7 +513,9 @@ impl RouteNode {
         }
         let existed = self.neighbors.remove(&neighbor).is_some();
         if existed {
-            actions.push(RouteAction::Event(RouteEvent::NeighborDown { node: neighbor }));
+            actions.push(RouteAction::Event(RouteEvent::NeighborDown {
+                node: neighbor,
+            }));
         }
         let removed = self.table.invalidate_via(neighbor);
         self.note_broken(removed.clone(), neighbor, &mut actions);
@@ -577,7 +581,9 @@ impl RouteNode {
         for neighbor in timed_out {
             self.neighbors.remove(&neighbor);
             self.stats.neighbor_timeouts = self.stats.neighbor_timeouts.saturating_add(1);
-            actions.push(RouteAction::Event(RouteEvent::NeighborDown { node: neighbor }));
+            actions.push(RouteAction::Event(RouteEvent::NeighborDown {
+                node: neighbor,
+            }));
             let removed = self.table.invalidate_via(neighbor);
             self.note_broken(removed.clone(), neighbor, actions);
             unreachable.extend(removed);
@@ -632,7 +638,16 @@ impl RouteNode {
                 let seq = pending.seq;
                 let payload = pending.payload;
                 let created = pending.created_tick;
-                self.send_data(target, route.next_hop, flow, seq, created, now, payload, actions);
+                self.send_data(
+                    target,
+                    route.next_hop,
+                    flow,
+                    seq,
+                    created,
+                    now,
+                    payload,
+                    actions,
+                );
                 flushed += 1;
                 self.stats.pending_flushed = self.stats.pending_flushed.saturating_add(1);
             } else {
@@ -658,8 +673,7 @@ impl RouteNode {
             if exhausted {
                 *dropped.entry(pending.target).or_insert(0) += 1;
                 self.stats.data_dropped = self.stats.data_dropped.saturating_add(1);
-                self.stats.discovery_failures =
-                    self.stats.discovery_failures.saturating_add(1);
+                self.stats.discovery_failures = self.stats.discovery_failures.saturating_add(1);
                 actions.push(RouteAction::Drop(RouteDrop {
                     origin: self.id,
                     target: pending.target,
@@ -769,13 +783,7 @@ impl RouteNode {
         }));
     }
 
-    fn reverse_route(
-        &self,
-        from: NodeId,
-        rreq: &Rreq,
-        now: Tick,
-        link_cost: u32,
-    ) -> RouteEntry {
+    fn reverse_route(&self, from: NodeId, rreq: &Rreq, now: Tick, link_cost: u32) -> RouteEntry {
         RouteEntry {
             dst: rreq.origin,
             next_hop: from,
@@ -827,7 +835,10 @@ impl RouteNode {
             self.flush_pending(now, actions);
             return;
         }
-        let toward_origin = self.table.lookup(rrep.origin, now).map(|route| route.next_hop);
+        let toward_origin = self
+            .table
+            .lookup(rrep.origin, now)
+            .map(|route| route.next_hop);
         let Some(next_hop) = toward_origin else {
             return;
         };
@@ -850,13 +861,7 @@ impl RouteNode {
         }));
     }
 
-    fn on_rerr(
-        &mut self,
-        from: NodeId,
-        rerr: Rerr,
-        now: Tick,
-        actions: &mut Vec<RouteAction>,
-    ) {
+    fn on_rerr(&mut self, from: NodeId, rerr: Rerr, now: Tick, actions: &mut Vec<RouteAction>) {
         if seen_before(
             &mut self.seen_rerr,
             (rerr.origin, rerr.id),
@@ -937,7 +942,8 @@ impl RouteNode {
         let route = self.table.lookup(data.target, now).copied();
         match route {
             Some(route) if route.next_hop != from => {
-                self.table.refresh(data.target, now, self.config.route_lifetime);
+                self.table
+                    .refresh(data.target, now, self.config.route_lifetime);
                 let forwarded = DataPacket {
                     origin: data.origin,
                     target: data.target,
@@ -1131,9 +1137,14 @@ mod tests {
     fn submit_without_route_starts_discovery() {
         let mut n = node(1);
         let actions = n.submit_data(2, 1, 1, vec![1, 2], 0);
-        assert!(actions
-            .iter()
-            .any(|a| matches!(a, RouteAction::Send(RouteSend { dst: None, packet: RoutePacket::Rreq(_), .. }))));
+        assert!(actions.iter().any(|a| matches!(
+            a,
+            RouteAction::Send(RouteSend {
+                dst: None,
+                packet: RoutePacket::Rreq(_),
+                ..
+            })
+        )));
         assert_eq!(n.pending_len(), 1);
         assert_eq!(n.stats().rreq_sent, 1);
     }
@@ -1156,9 +1167,13 @@ mod tests {
     fn hello_timer_fires() {
         let mut n = node(1);
         let actions = n.tick(1000);
-        assert!(actions
-            .iter()
-            .any(|a| matches!(a, RouteAction::Send(RouteSend { packet: RoutePacket::Hello(_), .. }))));
+        assert!(actions.iter().any(|a| matches!(
+            a,
+            RouteAction::Send(RouteSend {
+                packet: RoutePacket::Hello(_),
+                ..
+            })
+        )));
     }
 
     #[test]
@@ -1173,15 +1188,15 @@ mod tests {
             cost: 0,
         };
         let learned = n.on_packet(2, RoutePacket::Rrep(reply), 1, 100);
-        assert!(learned
-            .iter()
-            .any(|a| matches!(a, RouteAction::Event(RouteEvent::RouteDiscovered { target: 3, .. }))));
+        assert!(learned.iter().any(|a| matches!(
+            a,
+            RouteAction::Event(RouteEvent::RouteDiscovered { target: 3, .. })
+        )));
         assert!(n.has_route(3, 2));
         let actions = n.on_neighbor_down(2, 5);
-        assert!(actions.iter().any(|a| matches!(
-            a,
-            RouteAction::Event(RouteEvent::NeighborDown { node: 2 })
-        )));
+        assert!(actions
+            .iter()
+            .any(|a| matches!(a, RouteAction::Event(RouteEvent::NeighborDown { node: 2 }))));
         assert!(actions.iter().any(|a| matches!(
             a,
             RouteAction::Send(RouteSend {
@@ -1189,7 +1204,10 @@ mod tests {
                 ..
             })
         )));
-        assert!(!n.on_neighbor_down(99, 6).iter().any(|a| matches!(a, RouteAction::Send(_))));
+        assert!(!n
+            .on_neighbor_down(99, 6)
+            .iter()
+            .any(|a| matches!(a, RouteAction::Send(_))));
     }
 
     #[test]

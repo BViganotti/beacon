@@ -28,7 +28,10 @@ fn metric_drop_causes_map_without_losing_reasons() {
     let cases = [
         (DropReason::NoRoute, Some(DropCause::NoRoute)),
         (DropReason::PendingFull, Some(DropCause::PendingFull)),
-        (DropReason::DiscoveryFailed, Some(DropCause::DiscoveryFailed)),
+        (
+            DropReason::DiscoveryFailed,
+            Some(DropCause::DiscoveryFailed),
+        ),
         (DropReason::HopLimit, Some(DropCause::HopLimit)),
         (DropReason::Loop, Some(DropCause::Loop)),
         (DropReason::Invalid, Some(DropCause::Invalid)),

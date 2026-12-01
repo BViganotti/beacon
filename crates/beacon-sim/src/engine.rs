@@ -12,10 +12,12 @@ use beacon_core::limits::{MAX_JAMMERS, MAX_RECENT_PACKETS, MAX_TRACE_ENTRIES};
 use beacon_core::ring::Ring;
 use beacon_core::{NodeId, PacketClass, Tick, MAX_NODES};
 use beacon_mac::{DuplicateCache, MacError, MacScheduler, Transmission, TxOutcome};
-use beacon_radio::{sinr_db, InterferenceEnvironment, Jammer, JammerError, LinkGraph, NodeRadio, MIN_DBM};
+use beacon_radio::{
+    sinr_db, InterferenceEnvironment, Jammer, JammerError, LinkGraph, NodeRadio, MIN_DBM,
+};
 use beacon_route::{
-    DropReason, RouteAction, RouteDrop, RouteEntry, RouteError, RouteEvent, RouteNode, RoutePacket,
-    RouteSend, RouteStats, NeighborInfo,
+    DropReason, NeighborInfo, RouteAction, RouteDrop, RouteEntry, RouteError, RouteEvent,
+    RouteNode, RoutePacket, RouteSend, RouteStats,
 };
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -141,19 +143,11 @@ impl Sim {
                 enabled: true,
             })
             .collect();
-        let radio = LinkGraph::new(
-            scenario.radio,
-            radios,
-            scenario.obstacles.clone(),
-        )
-        .map_err(SimError::Topology)?;
+        let radio = LinkGraph::new(scenario.radio, radios, scenario.obstacles.clone())
+            .map_err(SimError::Topology)?;
         let ids: Vec<NodeId> = scenario.nodes.iter().map(|node| node.id).collect();
-        let mac = MacScheduler::new(
-            scenario.mac,
-            &ids,
-            scenario.seed ^ 0xA5A5_5A5A_1234_9876,
-        )
-        .map_err(SimError::Mac)?;
+        let mac = MacScheduler::new(scenario.mac, &ids, scenario.seed ^ 0xA5A5_5A5A_1234_9876)
+            .map_err(SimError::Mac)?;
         let mut routes = BTreeMap::new();
         for &id in &ids {
             routes.insert(
@@ -703,13 +697,7 @@ impl Sim {
         }
     }
 
-    fn dispatch_send(
-        &mut self,
-        node: NodeId,
-        send: RouteSend,
-        now: Tick,
-        report: &mut StepReport,
-    ) {
+    fn dispatch_send(&mut self, node: NodeId, send: RouteSend, now: Tick, report: &mut StepReport) {
         let identity = match &send.packet {
             RoutePacket::Data(data) => Some((data.origin, data.target, data.flow, data.seq)),
             _ => None,
@@ -752,10 +740,7 @@ impl Sim {
                 return;
             }
         };
-        match self
-            .mac
-            .submit(node, send.dst, send.class, bytes, now)
-        {
+        match self.mac.submit(node, send.dst, send.class, bytes, now) {
             Ok(frame_id) => {
                 self.trace.push(TraceEntry {
                     tick: now,
@@ -856,20 +841,12 @@ impl Sim {
 
     fn record_route_event(&mut self, node: NodeId, event: RouteEvent) {
         let (kind, src, dst, detail, value) = match event {
-            RouteEvent::NeighborUp { node: neighbor } => (
-                TraceKind::Event,
-                node,
-                Some(neighbor),
-                "neighbor_up",
-                0,
-            ),
-            RouteEvent::NeighborDown { node: neighbor } => (
-                TraceKind::Event,
-                node,
-                Some(neighbor),
-                "neighbor_down",
-                0,
-            ),
+            RouteEvent::NeighborUp { node: neighbor } => {
+                (TraceKind::Event, node, Some(neighbor), "neighbor_up", 0)
+            }
+            RouteEvent::NeighborDown { node: neighbor } => {
+                (TraceKind::Event, node, Some(neighbor), "neighbor_down", 0)
+            }
             RouteEvent::RouteDiscovered {
                 target,
                 next_hop,
@@ -896,9 +873,7 @@ impl Sim {
             RouteEvent::DiscoverySent { target } => {
                 (TraceKind::Rreq, node, Some(target), "discovery", 0)
             }
-            RouteEvent::ReplySent { origin } => {
-                (TraceKind::Rrep, node, Some(origin), "reply", 0)
-            }
+            RouteEvent::ReplySent { origin } => (TraceKind::Rrep, node, Some(origin), "reply", 0),
             RouteEvent::ErrorSent { count } => (
                 TraceKind::Rerr,
                 node,
@@ -962,7 +937,9 @@ impl Sim {
                 };
                 let mut interferers: Vec<f64> = Vec::new();
                 for (other_index, other) in transmissions.iter().enumerate() {
-                    if other_index == index || other.src == receiver || !self.alive.contains(&other.src)
+                    if other_index == index
+                        || other.src == receiver
+                        || !self.alive.contains(&other.src)
                     {
                         continue;
                     }
@@ -988,8 +965,7 @@ impl Sim {
                 }
                 match best.get(&receiver).copied() {
                     Some((best_sinr, best_index))
-                        if best_sinr > sinr
-                            || (best_sinr == sinr && best_index <= index) => {}
+                        if best_sinr > sinr || (best_sinr == sinr && best_index <= index) => {}
                     _ => {
                         best.insert(receiver, (sinr, index));
                     }
@@ -1249,7 +1225,10 @@ mod tests {
     fn invalid_scenarios_are_rejected() {
         let mut scenario = tiny();
         scenario.width = 10.0;
-        assert!(matches!(Sim::new(scenario).unwrap_err(), SimError::Scenario(_)));
+        assert!(matches!(
+            Sim::new(scenario).unwrap_err(),
+            SimError::Scenario(_)
+        ));
         let mut scenario = tiny();
         scenario.nodes[0].id = 99;
         assert!(Sim::new(scenario).is_err());

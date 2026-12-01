@@ -28,12 +28,17 @@ fn request(path: &str, host: &str) -> Reply {
     )
     .unwrap();
     let mut stream = TcpStream::connect(studio.addr()).unwrap();
-    stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+    stream
+        .set_read_timeout(Some(Duration::from_secs(3)))
+        .unwrap();
     let raw = format!("GET {path} HTTP/1.1\r\nHost: {host}\r\nConnection: close\r\n\r\n");
     stream.write_all(raw.as_bytes()).unwrap();
     let mut bytes = Vec::new();
     stream.read_to_end(&mut bytes).unwrap();
-    let split = bytes.windows(4).position(|window| window == b"\r\n\r\n").unwrap();
+    let split = bytes
+        .windows(4)
+        .position(|window| window == b"\r\n\r\n")
+        .unwrap();
     let head = std::str::from_utf8(&bytes[..split]).unwrap();
     let mut lines = head.split("\r\n");
     let status = lines
@@ -67,7 +72,10 @@ fn index_carries_a_restrictive_security_policy() {
     assert!(!csp.contains("unsafe-eval"));
     assert!(csp.contains("frame-ancestors 'none'"));
     assert_eq!(reply.headers.get("x-frame-options").unwrap(), "DENY");
-    assert_eq!(reply.headers.get("x-content-type-options").unwrap(), "nosniff");
+    assert_eq!(
+        reply.headers.get("x-content-type-options").unwrap(),
+        "nosniff"
+    );
     assert_eq!(reply.headers.get("referrer-policy").unwrap(), "no-referrer");
     assert_eq!(reply.headers.get("cache-control").unwrap(), "no-store");
     assert!(!reply.headers.contains_key("access-control-allow-origin"));
@@ -91,7 +99,12 @@ fn api_has_no_cors_and_requires_token() {
 
 #[test]
 fn assets_and_health_are_public_but_contain_no_state() {
-    for path in ["/api/health", "/assets/app.js", "/assets/style.css", "/assets/favicon.svg"] {
+    for path in [
+        "/api/health",
+        "/assets/app.js",
+        "/assets/style.css",
+        "/assets/favicon.svg",
+    ] {
         let reply = request(path, "127.0.0.1");
         assert_eq!(reply.status, 200, "{path}");
         assert!(!reply.headers.contains_key("access-control-allow-origin"));

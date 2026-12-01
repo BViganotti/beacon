@@ -119,16 +119,7 @@ mod tests {
 
     #[test]
     fn constructs_valid_frames() {
-        let frame = Frame::new(
-            7,
-            1,
-            Some(2),
-            PacketClass::Data,
-            10,
-            50,
-            vec![1, 2, 3],
-        )
-        .unwrap();
+        let frame = Frame::new(7, 1, Some(2), PacketClass::Data, 10, 50, vec![1, 2, 3]).unwrap();
         assert_eq!(frame.id, 7);
         assert_eq!(frame.src, 1);
         assert_eq!(frame.dst, Some(2));
@@ -168,9 +159,7 @@ mod tests {
             Frame::new(1, u32::MAX, None, PacketClass::Data, 0, 1, vec![]).unwrap_err(),
             FrameError::InvalidNode
         );
-        assert!(FrameError::PayloadTooLarge
-            .to_string()
-            .contains("payload"));
+        assert!(FrameError::PayloadTooLarge.to_string().contains("payload"));
     }
 
     #[test]

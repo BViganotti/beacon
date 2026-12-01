@@ -124,7 +124,9 @@ impl RouteTable {
 
     /// Active lookup at a tick.
     pub fn lookup(&self, dst: NodeId, now: Tick) -> Option<&RouteEntry> {
-        self.entries.get(&dst).filter(|entry| entry.is_active_at(now))
+        self.entries
+            .get(&dst)
+            .filter(|entry| entry.is_active_at(now))
     }
 
     /// Number of active routes at a tick.
@@ -230,7 +232,11 @@ impl RouteTable {
 
     /// Remove listed unreachable destinations only when they currently route
     /// through `via`.
-    pub fn invalidate_list(&mut self, unreachable: &[(NodeId, u32)], via: NodeId) -> Vec<(NodeId, u32)> {
+    pub fn invalidate_list(
+        &mut self,
+        unreachable: &[(NodeId, u32)],
+        via: NodeId,
+    ) -> Vec<(NodeId, u32)> {
         let mut removed = Vec::new();
         for &(dst, seq) in unreachable {
             let matches = self.entries.get(&dst).is_some_and(|entry| {
@@ -303,7 +309,14 @@ pub fn seq_newer(a: u32, b: u32) -> bool {
 mod tests {
     use super::*;
 
-    fn entry(dst: NodeId, next: NodeId, hops: u16, cost: u32, seq: u32, expires: Tick) -> RouteEntry {
+    fn entry(
+        dst: NodeId,
+        next: NodeId,
+        hops: u16,
+        cost: u32,
+        seq: u32,
+        expires: Tick,
+    ) -> RouteEntry {
         RouteEntry {
             dst,
             next_hop: next,

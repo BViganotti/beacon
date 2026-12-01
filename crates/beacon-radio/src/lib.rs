@@ -12,7 +12,9 @@ pub mod model;
 pub mod obstacle;
 pub mod topology;
 
-pub use geometry::{closest_point_on_segment, segment_circle_intersects, segment_rect_intersects, Vec2};
+pub use geometry::{
+    closest_point_on_segment, segment_circle_intersects, segment_rect_intersects, Vec2,
+};
 pub use interference::{sinr_db, sum_powers_dbm, InterferenceEnvironment, Jammer, JammerError};
 pub use model::{
     compute_link, dbm_to_mw, link_cost, mw_to_dbm, LinkBudget, NodeRadio, RadioConfig,

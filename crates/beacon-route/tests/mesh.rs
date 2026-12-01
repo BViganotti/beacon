@@ -122,9 +122,17 @@ impl Mesh {
 
     fn cut(&mut self, a: u32, b: u32) {
         self.remove_edge(a, b);
-        let actions = self.nodes.get_mut(&a).unwrap().on_neighbor_down(b, self.now);
+        let actions = self
+            .nodes
+            .get_mut(&a)
+            .unwrap()
+            .on_neighbor_down(b, self.now);
         self.dispatch(a, actions, self.now + 1);
-        let actions = self.nodes.get_mut(&b).unwrap().on_neighbor_down(a, self.now);
+        let actions = self
+            .nodes
+            .get_mut(&b)
+            .unwrap()
+            .on_neighbor_down(a, self.now);
         self.dispatch(b, actions, self.now + 1);
     }
 
@@ -168,7 +176,10 @@ impl Mesh {
                 let Some(next) = self.nodes[&current].next_hop(target, self.now) else {
                     break;
                 };
-                assert!(seen.insert(current), "loop through node {current} toward {target}");
+                assert!(
+                    seen.insert(current),
+                    "loop through node {current} toward {target}"
+                );
                 assert_ne!(next, current, "self next hop at {current}");
                 current = next;
             }
@@ -186,7 +197,9 @@ fn key(a: u32, b: u32) -> (u32, u32) {
 }
 
 fn line(count: u32) -> Vec<(u32, u32)> {
-    (0..count.saturating_sub(1)).map(|id| (id, id + 1)).collect()
+    (0..count.saturating_sub(1))
+        .map(|id| (id, id + 1))
+        .collect()
 }
 
 #[test]
@@ -324,7 +337,10 @@ fn one_thousand_random_topologies_converge_to_loop_free_routes() {
         }
         assert!(delivered, "seed {seed}: no delivery in connected topology");
         assert_eq!(mesh.delivered.len(), 1, "seed {seed}: duplicate delivery");
-        assert!(mesh.delivered[0].hops <= 12, "seed {seed}: hop limit exceeded");
+        assert!(
+            mesh.delivered[0].hops <= 12,
+            "seed {seed}: hop limit exceeded"
+        );
         assert_eq!(mesh.aggregate_stats().duplicates, 0, "seed {seed}");
         mesh.assert_loop_free(target);
     }

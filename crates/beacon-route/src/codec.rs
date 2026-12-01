@@ -241,7 +241,10 @@ impl RoutePacket {
         if bytes.len() > MAX_PACKET_BYTES {
             return Err(CodecError::new(0, "packet exceeds size limit"));
         }
-        let mut reader = Reader { data: bytes, pos: 0 };
+        let mut reader = Reader {
+            data: bytes,
+            pos: 0,
+        };
         let kind = reader.byte()?;
         let packet = match kind {
             1 => RoutePacket::Rreq(Rreq {
@@ -360,7 +363,11 @@ impl CodecError {
 
 impl std::fmt::Display for CodecError {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        write!(f, "route codec error at byte {}: {}", self.offset, self.message)
+        write!(
+            f,
+            "route codec error at byte {}: {}",
+            self.offset, self.message
+        )
     }
 }
 
@@ -385,9 +392,10 @@ struct Reader<'a> {
 
 impl<'a> Reader<'a> {
     fn take(&mut self, count: usize) -> Result<&'a [u8], CodecError> {
-        let end = self.pos.checked_add(count).ok_or_else(|| {
-            CodecError::new(self.pos, "length overflow")
-        })?;
+        let end = self
+            .pos
+            .checked_add(count)
+            .ok_or_else(|| CodecError::new(self.pos, "length overflow"))?;
         if end > self.data.len() {
             return Err(CodecError::new(self.pos, "truncated packet"));
         }
@@ -448,10 +456,7 @@ mod tests {
                 hop_limit: 5,
                 unreachable: vec![(3, 1), (5, 9)],
             }),
-            RoutePacket::Hello(Hello {
-                origin: 7,
-                seq: 42,
-            }),
+            RoutePacket::Hello(Hello { origin: 7, seq: 42 }),
             RoutePacket::Data(DataPacket {
                 origin: 1,
                 target: 5,
@@ -583,7 +588,9 @@ mod tests {
         assert!(RoutePacket::decode(&bytes).is_err());
         // Data length field larger than the remaining bytes.
         let mut bytes = vec![5];
-        bytes.extend_from_slice(&[0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10]);
+        bytes.extend_from_slice(&[
+            0, 0, 0, 1, 0, 0, 0, 2, 0, 0, 0, 1, 0, 0, 0, 1, 5, 0, 0, 0, 0, 0, 0, 0, 0, 0, 10,
+        ]);
         bytes.push(1);
         assert!(RoutePacket::decode(&bytes).is_err());
     }

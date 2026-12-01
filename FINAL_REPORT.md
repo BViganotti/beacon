@@ -40,8 +40,8 @@ binary screenshot are excluded.
 | Studio HTML/CSS/JS/SVG assets | 2,728 |
 | Playwright Python E2E | 205 |
 | Example scenario JSON | 375 |
-| Project and reference documentation | 3,207 |
-| **Unique tracked total** | **25,228** |
+| Project and reference documentation | 3,190 |
+| **Unique tracked total** | **25,211** |
 
 The PLAN target was 15–17k. The implementation exceeds it by more than 8k lines.
 That overrun is tests, the original browser UI, two harnesses, eight scenarios
@@ -52,7 +52,7 @@ added to inflate one. This is a documented miss of the soft budget.
 
 ## Commits
 
-The final repository history contains 101 commits, including this corrected report.
+The final repository history contains 102 commits, including this corrected report.
 Validation commands were run on the code immediately preceding the final
 documentation commits; those commits only add documentation and measured
 records. Commit messages describe vertical slices: core limits, each radio
@@ -126,12 +126,12 @@ on this machine:
 
 | Metric | Covered | Missed | Coverage |
 |---|---:|---:|---:|
-| Regions | 9,498 | 655 | 93.10% |
-| Functions | 938 | 76 | 91.90% |
-| Lines | 15,950 | 1,131 | 92.91% |
+| Regions | 14,858 | 1,096 | 93.13% |
+| Functions | 862 | 76 | 91.90% |
+| Lines | 8,865 | 653 | 93.14% |
 
 Including the fuzz and benchmark binaries (whose `main` functions are not run by
-tests) gives 89.23% line coverage. Per-file details and limitations are in
+tests) gives 88.89% line coverage. Method and limitations are in
 `docs/COVERAGE.md`. Coverage is not a substitute for the invariant suites.
 
 ## Benchmarks
@@ -208,7 +208,7 @@ Verified by `python3 tests/e2e/studio.py` with Chromium:
    Scenario export is a JSON response; the operator chooses where to save it.
 7. **No remote/multi-user mode.** Loopback only, single token, plain HTTP. This is
    by design and documented in `SECURITY.md`.
-8. **LOC over target.** 25,228 tracked lines vs the 15–17k soft target. The
+8. **LOC over target.** 25,211 tracked lines vs the 15–17k soft target. The
    excess is tests, UI, harnesses and documentation; see the LOC section.
 9. **Playwright scope.** Chromium headless only; no Firefox/WebKit matrix.
 10. **No CI/CD.** Verification is local by requirement.

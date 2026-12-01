@@ -234,6 +234,17 @@ fn topology_commands_mutate_state() {
     );
 
     assert_eq!(command(&studio, r#"{"cmd":"move","node":0,"x":220,"y":220}"#).status, 200);
+    let state = json_body(&request(&studio, "GET", "/api/state", None, None));
+    let moved = state
+        .get("nodes")
+        .unwrap()
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|node| node.get("id").and_then(Value::as_u64) == Some(0))
+        .unwrap();
+    assert_eq!(moved.get("x").and_then(Value::as_f64), Some(220.0));
+    assert_eq!(moved.get("y").and_then(Value::as_f64), Some(220.0));
     assert_eq!(command(&studio, r#"{"cmd":"nonesuch"}"#).status, 400);
     assert_eq!(command(&studio, r#"{"cmd":"speed","value":0}"#).status, 400);
     assert_eq!(command(&studio, r#"{"cmd":"step"}"#).status, 200);

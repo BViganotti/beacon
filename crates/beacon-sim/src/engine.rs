@@ -510,19 +510,25 @@ impl Sim {
             .scenario
             .nodes
             .iter()
-            .map(|node| NodeSnapshot {
-                id: node.id,
-                name: node.name.clone(),
-                x: node.x,
-                y: node.y,
-                tx_power_dbm: node.tx_power_dbm,
-                alive: self.alive.contains(&node.id),
-                queue_depth: self.mac.queue_len(node.id),
-                route_count: self
-                    .routes
-                    .get(&node.id)
-                    .map_or(0, |route| route.table().active_len(now)),
-                neighbor_count: self.routes.get(&node.id).map_or(0, |route| route.neighbor_count()),
+            .map(|node| {
+                let radio_node = self.radio.node(node.id);
+                NodeSnapshot {
+                    id: node.id,
+                    name: node.name.clone(),
+                    x: radio_node.map_or(node.x, |radio| radio.pos.x),
+                    y: radio_node.map_or(node.y, |radio| radio.pos.y),
+                    tx_power_dbm: radio_node.map_or(node.tx_power_dbm, |radio| radio.tx_power_dbm),
+                    alive: self.alive.contains(&node.id),
+                    queue_depth: self.mac.queue_len(node.id),
+                    route_count: self
+                        .routes
+                        .get(&node.id)
+                        .map_or(0, |route| route.table().active_len(now)),
+                    neighbor_count: self
+                        .routes
+                        .get(&node.id)
+                        .map_or(0, |route| route.neighbor_count()),
+                }
             })
             .collect();
         let links = self

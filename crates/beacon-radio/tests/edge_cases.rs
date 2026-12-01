@@ -80,8 +80,8 @@ fn jammer_window_boundaries_and_radius_are_exact() {
 fn cuts_and_disables_are_idempotent_and_bounded() {
     let nodes = vec![
         NodeRadio::new(0, Vec2::new(0.0, 0.0)),
-        NodeRadio::new(1, Vec2::new(100.0, 0.0)),
-        NodeRadio::new(2, Vec2::new(200.0, 0.0)),
+        NodeRadio::new(1, Vec2::new(150.0, 0.0)),
+        NodeRadio::new(2, Vec2::new(300.0, 0.0)),
     ];
     let mut graph = LinkGraph::new(RadioConfig::default(), nodes, Vec::new()).unwrap();
     assert!(graph.connected(0, 2));

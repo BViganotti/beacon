@@ -102,9 +102,38 @@ def main() -> int:
             assert page.locator("#trace-list li").count() > 0, "trace list is empty"
             assert page.locator("#metric-scenario").text_content() == "crossroads"
 
-            # Pause and verify the tick freezes.
+            # Switch scenarios through the UI and back. Loading resets the tick.
+            page.select_option("#scenario-select", "partition-repair")
+            page.click("#btn-load")
+            wait_for(
+                lambda: page.locator("#metric-scenario").text_content() == "partition-repair",
+                timeout=8,
+                description="partition-repair scenario load",
+            )
+            wait_for(
+                lambda: page.locator("#list-nodes .list-row").count() == 6,
+                timeout=5,
+                description="partition-repair node list",
+            )
             page.click("#btn-pause")
+            time.sleep(0.3)
+            page.select_option("#scenario-select", "crossroads")
+            page.click("#btn-load")
+            wait_for(
+                lambda: page.locator("#metric-scenario").text_content() == "crossroads",
+                timeout=8,
+                description="crossroads scenario reload",
+            )
+            wait_for(
+                lambda: page.locator("#list-nodes .list-row").count() == 12,
+                timeout=5,
+                description="crossroads node list",
+            )
+            page.click("#btn-pause")
+
+            # Pause and verify the tick freezes.
             time.sleep(0.6)
+            assert "paused" in (page.locator("#run-status").text_content() or "").lower()
             paused_tick = parse_tick(page.locator("#tick-label").text_content())
             time.sleep(0.7)
             frozen_tick = parse_tick(page.locator("#tick-label").text_content())

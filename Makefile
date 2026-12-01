@@ -30,7 +30,7 @@ fuzz:
 	$(CARGO) run --release -p beacon-fuzz
 
 e2e: release
-	node tests/e2e/studio.mjs
+	python3 tests/e2e/studio.py
 
 coverage:
 	$(CARGO) llvm-cov --workspace --summary-only

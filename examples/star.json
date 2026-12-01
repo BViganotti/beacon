@@ -1,0 +1,26 @@
+{
+  "name": "Star contention",
+  "description": "A hub with six spokes and six crossing flows; useful for watching contention and route symmetry.",
+  "seed": 7788,
+  "area": { "width": 800, "height": 800 },
+  "duration_ticks": 2000,
+  "sample_interval": 20,
+  "radio": { "tx_power_dbm": 23.0 },
+  "nodes": [
+    { "id": 0, "name": "Hub", "x": 400, "y": 400 },
+    { "id": 1, "name": "E", "x": 600, "y": 400 },
+    { "id": 2, "name": "NE", "x": 500, "y": 573 },
+    { "id": 3, "name": "NW", "x": 300, "y": 573 },
+    { "id": 4, "name": "W", "x": 200, "y": 400 },
+    { "id": 5, "name": "SW", "x": 300, "y": 227 },
+    { "id": 6, "name": "SE", "x": 500, "y": 227 }
+  ],
+  "flows": [
+    { "src": 1, "dst": 4, "start": 100, "end": 1900, "interval": 35, "payload": 64 },
+    { "src": 2, "dst": 5, "start": 130, "end": 1900, "interval": 45, "payload": 64 },
+    { "src": 3, "dst": 6, "start": 160, "end": 1900, "interval": 55, "payload": 48 },
+    { "src": 1, "dst": 3, "start": 200, "end": 1800, "interval": 70, "payload": 32 },
+    { "src": 4, "dst": 6, "start": 250, "end": 1800, "interval": 80, "payload": 32 }
+  ],
+  "events": []
+}

@@ -1,0 +1,25 @@
+{
+  "name": "Moving relay",
+  "description": "A chain where the central relay moves and returns; links rebuild without restarting the scenario.",
+  "seed": 616,
+  "area": { "width": 1000, "height": 700 },
+  "duration_ticks": 2600,
+  "sample_interval": 20,
+  "radio": { "tx_power_dbm": 23.0 },
+  "nodes": [
+    { "id": 0, "name": "A", "x": 80, "y": 300 },
+    { "id": 1, "name": "B", "x": 250, "y": 300 },
+    { "id": 2, "name": "C", "x": 420, "y": 300 },
+    { "id": 3, "name": "D", "x": 590, "y": 300 },
+    { "id": 4, "name": "E", "x": 760, "y": 300 },
+    { "id": 5, "name": "F", "x": 930, "y": 300 }
+  ],
+  "flows": [
+    { "src": 0, "dst": 5, "start": 100, "end": 2200, "interval": 40, "payload": 64 },
+    { "src": 5, "dst": 0, "start": 140, "end": 2200, "interval": 55, "payload": 48 }
+  ],
+  "events": [
+    { "at": 700, "action": "move_node", "node": 2, "x": 500, "y": 380 },
+    { "at": 1500, "action": "move_node", "node": 2, "x": 420, "y": 300 }
+  ]
+}

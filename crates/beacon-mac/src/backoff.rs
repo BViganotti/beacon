@@ -105,6 +105,14 @@ impl Backoff {
         }
     }
 
+    /// Choose a small random deferral for a newly queued frame. This breaks
+    /// the lockstep that otherwise makes simultaneous broadcast forwarding
+    /// collide forever.
+    pub fn defer_initial(&mut self, config: BackoffConfig, rng: &mut Rng) {
+        let window = config.cw_min.max(1);
+        self.remaining = rng.below(u64::from(window)) as u32;
+    }
+
     /// Double the window (up to the cap) and choose a new deferral in
     /// `[1, window]`.
     pub fn on_failure(&mut self, config: BackoffConfig, rng: &mut Rng) {

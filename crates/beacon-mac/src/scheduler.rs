@@ -324,6 +324,12 @@ impl MacScheduler {
         let queued = node.queue.enqueue(frame);
         node.sync_stats();
         queued.map_err(|_| MacError::QueueFull(src))?;
+        if class == PacketClass::Control && node.in_flight.is_none() && node.backoff.ready() {
+            let config_backoff = config.backoff;
+            let mut rng = std::mem::replace(&mut self.rng, Rng::new(0));
+            node.backoff.defer_initial(config_backoff, &mut rng);
+            self.rng = rng;
+        }
         Ok(id)
     }
 
@@ -711,7 +717,9 @@ mod tests {
 
     #[test]
     fn broadcast_success_without_receivers_is_complete() {
-        let mut sched = scheduler(5);
+        let mut config = MacConfig::default();
+        config.backoff.cw_min = 1;
+        let mut sched = MacScheduler::new(config, &[1, 2, 3], 5).unwrap();
         sched
             .submit(1, None, PacketClass::Control, vec![0], 0)
             .unwrap();

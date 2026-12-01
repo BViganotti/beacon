@@ -49,7 +49,7 @@ cargo run --release -p beacon-bench
 
 Measured table is in `docs/BENCHMARKS.md` and `FINAL_REPORT.md`. Key values:
 1,617.8 ns per 12-node tick, 10,564.6 ns per 64-node MAC slot, 39.5 ns per route
-packet decode, 92.91% product line coverage in the separate coverage run.
+packet decode, 93.14% product line coverage in the separate coverage run.
 
 ## Coverage
 
@@ -57,8 +57,8 @@ packet decode, 92.91% product line coverage in the separate coverage run.
 cargo llvm-cov --workspace --exclude beacon-fuzz --exclude beacon-bench --summary-only
 ```
 
-Result: 93.10% regions, 91.90% functions, 92.91% lines. Including harness `main`
-binaries: 89.23% lines. Details in `docs/COVERAGE.md`.
+Result: 93.13% regions, 91.90% functions, 93.14% lines. Including harness `main`
+binaries: 88.89% lines. Details in `docs/COVERAGE.md`.
 
 ## Browser acceptance
 

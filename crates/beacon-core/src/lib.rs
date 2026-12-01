@@ -5,6 +5,8 @@
 
 #![deny(missing_docs)]
 
+pub mod limits;
+
 /// A node identifier. Beacon supports at most [`MAX_NODES`] nodes.
 pub type NodeId = u32;
 

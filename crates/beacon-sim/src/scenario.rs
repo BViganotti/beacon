@@ -1220,6 +1220,11 @@ pub const BUILTIN_DOCS: &[(&str, &str)] = &[
         include_str!("../../../examples/dense-grid.json"),
     ),
     ("jammer", include_str!("../../../examples/jammer.json")),
+    ("star", include_str!("../../../examples/star.json")),
+    (
+        "moving-relay",
+        include_str!("../../../examples/moving-relay.json"),
+    ),
 ];
 
 /// Parse all embedded built-in scenarios.

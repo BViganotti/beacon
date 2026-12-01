@@ -54,6 +54,8 @@ fn builtin_scenarios_run_and_produce_metrics() {
         "obstacle-course",
         "dense-grid",
         "jammer",
+        "star",
+        "moving-relay",
     ] {
         let scenario = builtin_scenario(key).unwrap();
         let mut sim = Sim::new(scenario).unwrap();

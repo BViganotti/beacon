@@ -18,7 +18,7 @@ test required by the Definition of Done.
 | Definition of Done | Result |
 |---|---|
 | `cargo build --release` with zero warnings | Pass, workspace build, 0 warnings |
-| `cargo test` and `cargo test --release` | Pass, 316 tests each |
+| `cargo test` and `cargo test --release` | Pass, 317 tests each |
 | PLAN acceptance tests | Pass, see below |
 | 1,000 malformed inputs fail cleanly | Pass across scenario, JSON, route and HTTP corpora |
 | Browser Studio demo works via Playwright | Pass, UI cut → repair → inspector |
@@ -35,13 +35,13 @@ binary screenshot are excluded.
 | Area | Lines |
 |---|---:|
 | Rust source under `crates/*/src` (including inline unit tests) | 14,286 |
-| Rust integration tests under `crates/*/tests` | 3,789 |
+| Rust integration tests under `crates/*/tests` | 3,802 |
 | Fuzz and benchmark harnesses | 625 |
 | Studio HTML/CSS/JS/SVG assets | 2,728 |
 | Playwright Python E2E | 205 |
 | Example scenario JSON | 375 |
-| Project and reference documentation | 2,494 |
-| **Unique tracked total** (deduplicating category overlaps) | **24,006** |
+| Project and reference documentation | 2,744 |
+| **Unique tracked total** (deduplicating category overlaps) | **24,260** |
 
 The PLAN target was 15–17k. The implementation exceeds it by roughly 7k lines.
 That overrun is tests, the original browser UI, two harnesses, eight scenarios
@@ -52,13 +52,13 @@ added to inflate one. This is a documented miss of the soft budget.
 
 ## Commits
 
-The repository history contains 94 commits at the time validation was captured
-and more final documentation commits follow; the final pushed count is reported
-by `git log --oneline | wc -l` and is at or above the required 90, targeting 100.
-Commit messages describe vertical slices: core limits, each radio stage, MAC
-queue/backoff/scheduler, route table/codec/node, simulation pieces, Studio,
-UI, hardening, docs and examples. Every slice was built and tested at its
-boundary.
+The final repository history contains 100 commits, including this report.
+Validation commands were run on the code immediately preceding the final
+documentation commits; those commits only add documentation and measured
+records. Commit messages describe vertical slices: core limits, each radio
+stage, MAC queue/backoff/scheduler, route table/codec/node, simulation pieces,
+Studio, UI, hardening, docs and examples. Every slice was built and tested at
+its boundary.
 
 The remote was created as public `BViganotti/beacon` and pushed in batches
 during development. See the repository URL above.
@@ -70,8 +70,8 @@ Command: `cargo test --workspace` (debug) and
 
 | Suite | Result |
 |---|---:|
-| Executed test functions (debug) | 316 |
-| Executed test functions (release) | 316 |
+| Executed test functions (debug) | 317 |
+| Executed test functions (release) | 317 |
 | Failing / ignored | 0 / 0 |
 | Test binaries | 41 |
 | Workspace build warnings | 0 |
@@ -208,7 +208,7 @@ Verified by `python3 tests/e2e/studio.py` with Chromium:
    Scenario export is a JSON response; the operator chooses where to save it.
 7. **No remote/multi-user mode.** Loopback only, single token, plain HTTP. This is
    by design and documented in `SECURITY.md`.
-8. **LOC over target.** 24,006 tracked lines vs the 15–17k soft target. The
+8. **LOC over target.** 24,260 tracked lines vs the 15–17k soft target. The
    excess is tests, UI, harnesses and documentation; see the LOC section.
 9. **Playwright scope.** Chromium headless only; no Firefox/WebKit matrix.
 10. **No CI/CD.** Verification is local by requirement.

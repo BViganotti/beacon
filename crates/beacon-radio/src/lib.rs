@@ -10,6 +10,7 @@ pub mod geometry;
 pub mod interference;
 pub mod model;
 pub mod obstacle;
+pub mod topology;
 
 pub use geometry::{closest_point_on_segment, segment_circle_intersects, segment_rect_intersects, Vec2};
 pub use interference::{sinr_db, sum_powers_dbm, InterferenceEnvironment, Jammer, JammerError};
@@ -18,3 +19,4 @@ pub use model::{
     RadioConfigError, MIN_DBM,
 };
 pub use obstacle::{obstacle_loss_db, validate_obstacles, Obstacle, ObstacleError, ObstacleShape};
+pub use topology::{LinkGraph, TopologyError};

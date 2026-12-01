@@ -663,12 +663,11 @@ fn handle_connection(mut stream: TcpStream, hub: &Hub, token: &str, shutdown: &A
             };
             match hub.replace_scenario(scenario) {
                 Ok(()) => {
-                    let inner = hub.lock();
-                    send_json(
-                        &mut stream,
-                        200,
-                        &api::ok_json(inner.sim.tick(), inner.paused, inner.speed),
-                    );
+                    let (tick, paused, speed) = {
+                        let inner = hub.lock();
+                        (inner.sim.tick(), inner.paused, inner.speed)
+                    };
+                    send_json(&mut stream, 200, &api::ok_json(tick, paused, speed));
                 }
                 Err(error) => send_json(&mut stream, 400, &api::error_json(&error)),
             }
@@ -711,10 +710,31 @@ fn handle_connection(mut stream: TcpStream, hub: &Hub, token: &str, shutdown: &A
             }
             serve_sse(stream, hub, shutdown);
         }
+        // Wrong method for a known endpoint is a 405 rather than a 404.
+        ("GET", path) if is_post_path(path) => send_text(&mut stream, 405, "method not allowed"),
+        ("POST", path) if is_get_path(path) => send_text(&mut stream, 405, "method not allowed"),
         ("GET", _) => send_text(&mut stream, 404, "not found"),
         ("POST", _) => send_text(&mut stream, 404, "not found"),
         _ => send_text(&mut stream, 405, "method not allowed"),
     }
+}
+
+fn is_get_path(path: &str) -> bool {
+    matches!(
+        path,
+        "/"
+            | "/index.html"
+            | "/api/health"
+            | "/api/state"
+            | "/api/scenarios"
+            | "/api/scenario"
+            | "/api/routes"
+            | "/api/stream"
+    ) || path.starts_with("/assets/")
+}
+
+fn is_post_path(path: &str) -> bool {
+    matches!(path, "/api/scenario" | "/api/command")
 }
 
 fn is_authorized(request: &Request, token: &str) -> bool {

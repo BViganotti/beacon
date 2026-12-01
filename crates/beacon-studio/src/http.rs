@@ -206,7 +206,11 @@ fn parse_query(raw: &str) -> Result<BTreeMap<String, String>, HttpError> {
     if raw.is_empty() {
         return Ok(map);
     }
-    for pair in raw.split('&').take(32) {
+    let pairs: Vec<&str> = raw.split('&').collect();
+    if pairs.len() > 32 {
+        return Err(HttpError::new(400, "too many query parameters"));
+    }
+    for pair in pairs {
         if pair.is_empty() {
             continue;
         }
@@ -510,5 +514,18 @@ mod tests {
         }
         raw.push_str("\r\n");
         assert_eq!(parse_raw(raw.as_bytes()).unwrap_err().status, 431);
+    }
+
+    #[test]
+    fn query_count_is_limited() {
+        let mut raw = String::from("GET /?");
+        for index in 0..40 {
+            if index > 0 {
+                raw.push('&');
+            }
+            raw.push_str(&format!("k{index}=v"));
+        }
+        raw.push_str(" HTTP/1.1\r\n\r\n");
+        assert_eq!(parse_raw(raw.as_bytes()).unwrap_err().status, 400);
     }
 }

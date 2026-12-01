@@ -386,7 +386,9 @@ fn malformed_requests_fail_cleanly() {
     let bad_json = request(&studio, "POST", "/api/command", Some("{"), None);
     assert_eq!(bad_json.status, 400);
     let wrong_method = request(&studio, "POST", "/api/state", Some("{}"), None);
-    assert_eq!(wrong_method.status, 404);
+    assert_eq!(wrong_method.status, 405);
+    let wrong_method = request(&studio, "GET", "/api/command", None, None);
+    assert_eq!(wrong_method.status, 405);
 }
 
 #[test]

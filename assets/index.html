@@ -3,15 +3,170 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Beacon</title>
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#071014" />
+    <title>Beacon — wireless mesh workbench</title>
     <link rel="icon" href="/assets/favicon.svg" />
     <link rel="stylesheet" href="/assets/style.css" />
   </head>
   <body>
-    <main id="app">
-      <h1>Beacon</h1>
-      <p>Loading wireless mesh workbench…</p>
-    </main>
+    <div id="fatal" class="fatal" hidden>
+      <div class="fatal-card">
+        <h1>Beacon needs its token</h1>
+        <p>Open the exact URL printed by the Beacon launcher. The token in that URL authorizes this browser to control the local simulation.</p>
+      </div>
+    </div>
+
+    <div class="app-shell">
+      <header class="topbar">
+        <div class="brand">
+          <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div>
+            <h1>BEACON</h1>
+            <span class="tagline">wireless mesh workbench</span>
+          </div>
+        </div>
+
+        <div class="scenario-controls">
+          <label class="field-label" for="scenario-select">Scenario</label>
+          <select id="scenario-select" class="select" aria-label="Scenario"></select>
+          <button id="btn-load" class="button">Load</button>
+          <label class="button file-button" for="scenario-file">Open JSON
+            <input id="scenario-file" type="file" accept="application/json,.json" />
+          </label>
+        </div>
+
+        <div class="run-controls">
+          <button id="btn-pause" class="button primary" aria-pressed="false">Pause</button>
+          <button id="btn-step" class="button">Step</button>
+          <button id="btn-reset" class="button">Reset</button>
+          <label class="field-label" for="speed-select">Speed</label>
+          <select id="speed-select" class="select compact" aria-label="Simulation speed">
+            <option value="5">0.05×</option>
+            <option value="10">0.1×</option>
+            <option value="25">0.25×</option>
+            <option value="50" selected>0.5×</option>
+            <option value="100">1×</option>
+            <option value="200">2×</option>
+            <option value="400">4×</option>
+          </select>
+        </div>
+      </header>
+
+      <main class="layout">
+        <section class="map-panel" aria-label="Mesh map">
+          <div class="map-head">
+            <div class="status-line">
+              <span id="status-dot" class="status-dot"></span>
+              <strong id="run-status">connecting</strong>
+              <span id="connection-state" class="muted">opening stream…</span>
+            </div>
+            <div class="legend" aria-label="Legend">
+              <span><i class="swatch link-good"></i>strong link</span>
+              <span><i class="swatch link-mid"></i>weak link</span>
+              <span><i class="swatch link-cut"></i>cut</span>
+              <span><i class="swatch node-dead"></i>failed</span>
+            </div>
+          </div>
+
+          <div id="map-wrap" class="map-wrap">
+            <canvas id="map" aria-label="Network topology map"></canvas>
+            <div id="map-tooltip" class="map-tooltip" hidden></div>
+            <div id="map-empty" class="map-empty" hidden>
+              <p>No live state yet.</p>
+              <p class="muted">The Studio will draw the mesh as soon as the simulation starts.</p>
+            </div>
+            <div id="selected-hint" class="selected-hint">Click a node for routes · click a link to inspect or cut it</div>
+          </div>
+
+          <div class="map-footer">
+            <span id="tick-label">tick 0</span>
+            <span id="sim-time">0.0 s</span>
+            <span id="scenario-desc" class="scenario-desc"></span>
+            <span id="seed-label" class="muted"></span>
+          </div>
+        </section>
+
+        <aside class="sidebar" aria-label="Network details">
+          <section class="card">
+            <div class="card-head">
+              <h2>Network</h2>
+              <span id="metric-scenario" class="pill">—</span>
+            </div>
+            <div class="metric-grid" aria-live="polite">
+              <div class="metric"><span>Delivered</span><strong id="metric-delivered">0</strong><small id="metric-offered">of 0 offered</small></div>
+              <div class="metric"><span>Delivery</span><strong id="metric-ratio">—</strong><small>ratio</small></div>
+              <div class="metric"><span>p95 latency</span><strong id="metric-p95">—</strong><small>milliseconds</small></div>
+              <div class="metric"><span>Throughput</span><strong id="metric-throughput">0</strong><small>packets / s</small></div>
+              <div class="metric"><span>Drops</span><strong id="metric-drops">0</strong><small id="metric-duplicates">0 duplicates</small></div>
+              <div class="metric"><span>Repairs</span><strong id="metric-repairs">0</strong><small id="metric-rreq">0 requests</small></div>
+              <div class="metric"><span>Queue</span><strong id="metric-queue">0</strong><small>frames</small></div>
+              <div class="metric"><span>Links</span><strong id="metric-links">0</strong><small id="metric-quality">q 0.00</small></div>
+            </div>
+          </section>
+
+          <section class="card chart-card">
+            <div class="card-head">
+              <h2>Throughput</h2>
+              <span id="chart-throughput-label" class="muted">0.0 pkt/s</span>
+            </div>
+            <canvas id="chart-throughput" class="chart" height="82"></canvas>
+            <div class="card-head">
+              <h2>Latency</h2>
+              <span id="chart-latency-label" class="muted">0 ms p95</span>
+            </div>
+            <canvas id="chart-latency" class="chart" height="82"></canvas>
+            <div class="card-head">
+              <h2>Loss</h2>
+              <span id="chart-loss-label" class="muted">0%</span>
+            </div>
+            <canvas id="chart-loss" class="chart" height="64"></canvas>
+          </section>
+
+          <section class="card" id="inspector-card">
+            <div class="card-head">
+              <h2>Inspector</h2>
+              <span id="inspector-kind" class="pill">none</span>
+            </div>
+            <div id="inspector-empty" class="empty-note">
+              Select a node or a link on the map, or use the lists below.
+            </div>
+            <div id="inspector" hidden></div>
+          </section>
+
+          <section class="card">
+            <div class="tabs" role="tablist" aria-label="Topology lists">
+              <button id="tab-links" class="tab active" role="tab" aria-selected="true">Links</button>
+              <button id="tab-nodes" class="tab" role="tab" aria-selected="false">Nodes</button>
+              <button id="tab-flows" class="tab" role="tab" aria-selected="false">Flows</button>
+            </div>
+            <div id="list-links" class="list" role="tabpanel"></div>
+            <div id="list-nodes" class="list" role="tabpanel" hidden></div>
+            <div id="list-flows" class="list" role="tabpanel" hidden></div>
+          </section>
+
+          <section class="card">
+            <div class="card-head">
+              <h2>Event trace</h2>
+              <span id="trace-meta" class="muted">0 events</span>
+            </div>
+            <ol id="trace-list" class="trace" aria-live="off"></ol>
+          </section>
+
+          <section class="card help-card">
+            <details>
+              <summary>Controls &amp; notes</summary>
+              <p>Space pauses or resumes. <kbd>S</kbd> steps one tick. <kbd>R</kbd> restarts the scenario.</p>
+              <p>Cutting a link or failing a node injects a simulated failure. Routes repair through alternate neighbours when one exists.</p>
+              <p>All traffic, interference, queues and traces are produced locally with a deterministic seed.</p>
+            </details>
+          </section>
+        </aside>
+      </main>
+    </div>
+
+    <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+    <noscript><div class="fatal"><div class="fatal-card"><h1>JavaScript required</h1><p>Beacon's Studio is a local web application and needs JavaScript enabled.</p></div></div></noscript>
     <script src="/assets/app.js"></script>
   </body>
 </html>

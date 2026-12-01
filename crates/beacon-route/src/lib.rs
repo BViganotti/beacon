@@ -4,6 +4,7 @@
 
 pub mod codec;
 pub mod config;
+pub mod node;
 pub mod table;
 
 pub use codec::{
@@ -11,4 +12,8 @@ pub use codec::{
     MAX_WIRE_HOPS,
 };
 pub use config::{RouteConfig, RouteConfigError};
+pub use node::{
+    Delivery, DropReason, NeighborInfo, RouteAction, RouteDrop, RouteError, RouteEvent, RouteNode,
+    RouteSend, RouteStats,
+};
 pub use table::{seq_newer, RouteEntry, RouteState, RouteTable, RouteTableStats, RouteUpdate};

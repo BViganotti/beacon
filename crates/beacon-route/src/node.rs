@@ -348,6 +348,19 @@ impl RouteNode {
         self.neighbors.len()
     }
 
+    /// Clear runtime topology state while preserving counters and sequence
+    /// numbers. Used when a node is failed or restarted.
+    pub fn reset_state(&mut self) {
+        self.table.clear();
+        self.neighbors.clear();
+        self.pending.clear();
+        self.seen_rreq.clear();
+        self.seen_rerr.clear();
+        self.delivered.clear();
+        self.last_discovery.clear();
+        self.next_hello = 0;
+    }
+
     /// Submit an application packet. The caller supplies a per-flow sequence.
     pub fn submit_data(
         &mut self,
@@ -1166,5 +1179,28 @@ mod tests {
             })
         )));
         assert_eq!(n.stats().duplicates, 1);
+    }
+
+    #[test]
+    fn reset_state_preserves_stats_and_sequence() {
+        let mut n = node(1);
+        let reply = Rrep {
+            origin: 1,
+            target: 3,
+            target_seq: 4,
+            id: 1,
+            hops: 0,
+            cost: 0,
+        };
+        let _ = n.on_packet(2, RoutePacket::Rrep(reply), 1, 100);
+        let stats = n.stats();
+        let seq = n.seq();
+        assert!(n.has_route(3, 2));
+        n.reset_state();
+        assert!(!n.has_route(3, 2));
+        assert_eq!(n.pending_len(), 0);
+        assert_eq!(n.neighbor_count(), 0);
+        assert_eq!(n.stats(), stats);
+        assert_eq!(n.seq(), seq);
     }
 }

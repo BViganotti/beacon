@@ -471,7 +471,9 @@ impl RouteNode {
                     seq: self.hello_seq,
                 }),
             }));
-            self.next_hello = now.saturating_add(self.hello_period());
+            self.next_hello = now.saturating_add(self.hello_period()).saturating_add(
+                u64::from(self.hello_seq % 5).saturating_mul(3),
+            );
         }
         actions
     }

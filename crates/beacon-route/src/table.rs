@@ -233,10 +233,9 @@ impl RouteTable {
     pub fn invalidate_list(&mut self, unreachable: &[(NodeId, u32)], via: NodeId) -> Vec<(NodeId, u32)> {
         let mut removed = Vec::new();
         for &(dst, seq) in unreachable {
-            let matches = self
-                .entries
-                .get(&dst)
-                .is_some_and(|entry| entry.next_hop == via && !seq_newer(entry.seq, seq));
+            let matches = self.entries.get(&dst).is_some_and(|entry| {
+                entry.next_hop == via && (seq == 0 || !seq_newer(entry.seq, seq))
+            });
             if matches {
                 if let Some(entry) = self.entries.remove(&dst) {
                     removed.push((dst, entry.seq));
@@ -436,6 +435,12 @@ mod tests {
         assert_eq!(removed, vec![(2, 7)]);
         assert!(table.lookup(2, 0).is_none());
         assert!(table.lookup(4, 0).is_some());
+        // A zero sequence means the sender has no freshness information and
+        // asks the receiver to drop any route through it.
+        table.insert(entry(6, 3, 1, 100, 12, 100), 0);
+        let removed = table.invalidate_list(&[(6, 0)], 3);
+        assert_eq!(removed, vec![(6, 12)]);
+        assert!(table.lookup(6, 0).is_none());
     }
 
     #[test]

@@ -34,8 +34,8 @@ impl Default for RouteConfig {
         Self {
             hello_interval: 40,
             hello_jitter: 8,
-            neighbor_timeout: 120,
-            route_lifetime: 800,
+            neighbor_timeout: 200,
+            route_lifetime: 1000,
             max_hops: 12,
             pending_capacity: MAX_PENDING_ROUTES,
             rreq_cache_capacity: 256,

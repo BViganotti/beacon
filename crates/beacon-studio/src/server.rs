@@ -349,6 +349,9 @@ impl Hub {
                 let a = get_u64(object, "a")?;
                 let b = get_u64(object, "b")?;
                 let (a, b) = (valid_node(a)?, valid_node(b)?);
+                if a == b {
+                    return Err("link endpoints must differ".to_string());
+                }
                 let result = if cmd == "cut" {
                     inner.sim.cut_link(a, b)
                 } else {
@@ -395,6 +398,14 @@ impl Hub {
                 let y = get_f64(object, "y")?;
                 let radius = get_f64(object, "radius")?;
                 let power = get_f64(object, "power_dbm")?;
+                if !(0.0..=inner.sim.scenario().width).contains(&x)
+                    || !(0.0..=inner.sim.scenario().height).contains(&y)
+                {
+                    return Err("jammer centre is outside the map".to_string());
+                }
+                if radius <= 0.0 || radius > inner.sim.scenario().width.max(inner.sim.scenario().height) {
+                    return Err("jammer radius is out of range".to_string());
+                }
                 let start = object
                     .get("start")
                     .map(|value| value.as_u64().ok_or_else(|| "invalid start".to_string()))
@@ -405,6 +416,9 @@ impl Hub {
                     .map(|value| value.as_u64().ok_or_else(|| "invalid end".to_string()))
                     .transpose()?
                     .unwrap_or(inner.sim.scenario().duration_ticks);
+                if start >= end {
+                    return Err("jammer window is empty".to_string());
+                }
                 let jammer = Jammer::new(id.min(u32::MAX as u64) as u32, beacon_radio::Vec2::new(x, y), radius, power)
                     .with_window(start, end);
                 inner.sim.add_jammer(jammer).map_err(|error| error.to_string())?;

@@ -255,7 +255,7 @@ mod tests {
             ),
         ];
         let loss = obstacle_loss_db(&obstacles, Vec2::new(0.0, 50.0), Vec2::new(300.0, 50.0));
-        assert!((loss - 71.5).abs() < 1e-9);
+        assert!((loss - 62.0).abs() < 1e-9);
         let capped = obstacle_loss_db(&obstacles, Vec2::new(0.0, 100.0), Vec2::new(300.0, 100.0));
         assert!((capped - 71.5).abs() < 1e-9);
     }

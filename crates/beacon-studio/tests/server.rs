@@ -382,6 +382,63 @@ fn sse_delivers_initial_state_and_updates() {
 }
 
 #[test]
+fn two_sse_clients_receive_the_same_update() {
+    let studio = launch(Some(13), 5);
+    pause(&studio);
+    let read_event = |stream: &mut TcpStream| -> Option<Value> {
+        let mut buffer = Vec::new();
+        let mut chunk = [0u8; 2048];
+        let deadline = std::time::Instant::now() + Duration::from_secs(3);
+        while std::time::Instant::now() < deadline {
+            let count = stream.read(&mut chunk).ok()?;
+            if count == 0 {
+                return None;
+            }
+            buffer.extend_from_slice(&chunk[..count]);
+            let text = String::from_utf8_lossy(&buffer);
+            if let Some(start) = text.find("data: ") {
+                if let Some(offset) = text[start..].find('\n') {
+                    let end = start + offset;
+                    return parse_str(&text[start + 6..end]).ok();
+                }
+            }
+        }
+        None
+    };
+    let mut first = TcpStream::connect(studio.addr()).unwrap();
+    let mut second = TcpStream::connect(studio.addr()).unwrap();
+    for stream in [&mut first, &mut second] {
+        stream.set_read_timeout(Some(Duration::from_secs(3))).unwrap();
+        let request = format!(
+            "GET /api/stream?token={TOKEN} HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n"
+        );
+        stream.write_all(request.as_bytes()).unwrap();
+    }
+    let first_initial = read_event(&mut first).expect("first initial event");
+    let second_initial = read_event(&mut second).expect("second initial event");
+    assert_eq!(first_initial.get("app").and_then(Value::as_str), Some("beacon"));
+    assert_eq!(second_initial.get("app").and_then(Value::as_str), Some("beacon"));
+    let before = first_initial
+        .get("tick")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+
+    assert_eq!(command(&studio, r#"{"cmd":"step"}"#).status, 200);
+    let first_update = read_event(&mut first).expect("first updated event");
+    let second_update = read_event(&mut second).expect("second updated event");
+    let first_tick = first_update
+        .get("tick")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    let second_tick = second_update
+        .get("tick")
+        .and_then(Value::as_u64)
+        .unwrap_or(0);
+    assert!(first_tick > before);
+    assert_eq!(first_tick, second_tick);
+}
+
+#[test]
 fn malformed_requests_fail_cleanly() {
     let studio = launch(Some(7), 5);
     assert_eq!(

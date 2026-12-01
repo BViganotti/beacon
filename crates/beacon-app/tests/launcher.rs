@@ -66,3 +66,16 @@ fn invalid_scenario_fails_cleanly() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(stderr.contains("scenario"), "{stderr}");
 }
+
+#[test]
+fn help_and_invalid_port_exit_without_starting_a_server() {
+    let help = Command::new(binary()).arg("--help").output().unwrap();
+    assert!(help.status.success());
+    assert!(String::from_utf8_lossy(&help.stdout).contains("--no-open"));
+    let invalid = Command::new(binary())
+        .args(["--port", "not-a-number"])
+        .output()
+        .unwrap();
+    assert!(!invalid.status.success());
+    assert!(String::from_utf8_lossy(&invalid.stderr).contains("invalid port"));
+}

@@ -592,6 +592,10 @@ fn handle_connection(mut stream: TcpStream, hub: &Hub, token: &str, shutdown: &A
             return;
         }
     };
+    if !is_local_host(&request) {
+        send_text(&mut stream, 403, "invalid host");
+        return;
+    }
     let authorized = is_authorized(&request, token);
     match (request.method.as_str(), request.path.as_str()) {
         ("GET", "/") | ("GET", "/index.html") => {
@@ -749,6 +753,34 @@ fn is_authorized(request: &Request, token: &str) -> bool {
         }
     }
     false
+}
+
+/// Only accept loopback Host values. This blocks DNS-rebinding style requests
+/// that reach 127.0.0.1 through an attacker-controlled hostname.
+fn is_local_host(request: &Request) -> bool {
+    let Some(host) = request.header("host") else {
+        return false;
+    };
+    let host = host.trim();
+    let without_port = if host.starts_with('[') {
+        match host.split_once(']') {
+            Some((address, rest)) if rest.is_empty() || rest.starts_with(':') => {
+                format!("{address}]")
+            }
+            _ => return false,
+        }
+    } else {
+        match host.rsplit_once(':') {
+            Some((address, port)) if !port.is_empty() && port.chars().all(|c| c.is_ascii_digit()) => {
+                address.to_string()
+            }
+            _ => host.to_string(),
+        }
+    };
+    matches!(
+        without_port.to_ascii_lowercase().as_str(),
+        "127.0.0.1" | "localhost" | "[::1]"
+    )
 }
 
 fn send_text(stream: &mut TcpStream, status: u16, text: &str) {

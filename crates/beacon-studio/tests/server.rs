@@ -375,7 +375,7 @@ fn malformed_requests_fail_cleanly() {
         405
     );
     assert_eq!(
-        raw_request(&studio, b"GET /missing HTTP/1.1\r\n\r\n").status,
+        raw_request(&studio, b"GET /missing HTTP/1.1\r\nHost: 127.0.0.1\r\n\r\n").status,
         404
     );
     let huge = format!(
@@ -431,6 +431,21 @@ fn token_header_is_accepted_and_wrong_tokens_rejected() {
     assert_eq!(wrong.status, 401);
     let wrong_query = request(&studio, "GET", "/api/state?token=wrong", None, None);
     assert_eq!(wrong_query.status, 401);
+}
+
+#[test]
+fn non_loopback_hosts_are_rejected() {
+    let studio = launch(Some(12), 5);
+    let tokenized = format!(
+        "GET /api/state?token={TOKEN} HTTP/1.1\r\nHost: attacker.example\r\n\r\n"
+    );
+    assert_eq!(raw_request(&studio, tokenized.as_bytes()).status, 403);
+    let missing = format!("GET /api/state?token={TOKEN} HTTP/1.1\r\n\r\n");
+    assert_eq!(raw_request(&studio, missing.as_bytes()).status, 403);
+    let localhost = format!("GET /api/state?token={TOKEN} HTTP/1.1\r\nHost: localhost\r\n\r\n");
+    assert_eq!(raw_request(&studio, localhost.as_bytes()).status, 200);
+    let ipv6 = format!("GET /api/state?token={TOKEN} HTTP/1.1\r\nHost: [::1]:1234\r\n\r\n");
+    assert_eq!(raw_request(&studio, ipv6.as_bytes()).status, 200);
 }
 
 #[test]

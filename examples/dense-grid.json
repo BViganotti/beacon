@@ -2,38 +2,183 @@
   "name": "Dense grid",
   "description": "Sixteen nodes and eight fast flows exercise queues, collisions and backoff.",
   "seed": 4242,
-  "area": { "width": 800, "height": 800 },
+  "area": {
+    "width": 800,
+    "height": 800
+  },
   "duration_ticks": 2000,
   "sample_interval": 10,
-  "radio": { "tx_power_dbm": 20.0 },
-  "mac": { "max_retries": 5, "control_queue": 16, "data_queue": 48 },
+  "radio": {
+    "tx_power_dbm": 20.0
+  },
+  "mac": {
+    "max_retries": 5,
+    "control_queue": 16,
+    "data_queue": 48
+  },
   "nodes": [
-    { "id": 0, "name": "00", "x": 140, "y": 140 },
-    { "id": 1, "name": "01", "x": 310, "y": 140 },
-    { "id": 2, "name": "02", "x": 480, "y": 140 },
-    { "id": 3, "name": "03", "x": 650, "y": 140 },
-    { "id": 4, "name": "10", "x": 140, "y": 310 },
-    { "id": 5, "name": "11", "x": 310, "y": 310 },
-    { "id": 6, "name": "12", "x": 480, "y": 310 },
-    { "id": 7, "name": "13", "x": 650, "y": 310 },
-    { "id": 8, "name": "20", "x": 140, "y": 480 },
-    { "id": 9, "name": "21", "x": 310, "y": 480 },
-    { "id": 10, "name": "22", "x": 480, "y": 480 },
-    { "id": 11, "name": "23", "x": 650, "y": 480 },
-    { "id": 12, "name": "30", "x": 140, "y": 650 },
-    { "id": 13, "name": "31", "x": 310, "y": 650 },
-    { "id": 14, "name": "32", "x": 480, "y": 650 },
-    { "id": 15, "name": "33", "x": 650, "y": 650 }
+    {
+      "id": 0,
+      "name": "00",
+      "x": 140,
+      "y": 140
+    },
+    {
+      "id": 1,
+      "name": "01",
+      "x": 310,
+      "y": 140
+    },
+    {
+      "id": 2,
+      "name": "02",
+      "x": 480,
+      "y": 140
+    },
+    {
+      "id": 3,
+      "name": "03",
+      "x": 650,
+      "y": 140
+    },
+    {
+      "id": 4,
+      "name": "10",
+      "x": 140,
+      "y": 310
+    },
+    {
+      "id": 5,
+      "name": "11",
+      "x": 310,
+      "y": 310
+    },
+    {
+      "id": 6,
+      "name": "12",
+      "x": 480,
+      "y": 310
+    },
+    {
+      "id": 7,
+      "name": "13",
+      "x": 650,
+      "y": 310
+    },
+    {
+      "id": 8,
+      "name": "20",
+      "x": 140,
+      "y": 480
+    },
+    {
+      "id": 9,
+      "name": "21",
+      "x": 310,
+      "y": 480
+    },
+    {
+      "id": 10,
+      "name": "22",
+      "x": 480,
+      "y": 480
+    },
+    {
+      "id": 11,
+      "name": "23",
+      "x": 650,
+      "y": 480
+    },
+    {
+      "id": 12,
+      "name": "30",
+      "x": 140,
+      "y": 650
+    },
+    {
+      "id": 13,
+      "name": "31",
+      "x": 310,
+      "y": 650
+    },
+    {
+      "id": 14,
+      "name": "32",
+      "x": 480,
+      "y": 650
+    },
+    {
+      "id": 15,
+      "name": "33",
+      "x": 650,
+      "y": 650
+    }
   ],
   "flows": [
-    { "src": 0, "dst": 15, "start": 30, "end": 1900, "interval": 10, "payload": 96 },
-    { "src": 3, "dst": 12, "start": 40, "end": 1900, "interval": 12, "payload": 96 },
-    { "src": 8, "dst": 7, "start": 50, "end": 1900, "interval": 14, "payload": 64 },
-    { "src": 11, "dst": 4, "start": 60, "end": 1900, "interval": 16, "payload": 64 },
-    { "src": 1, "dst": 14, "start": 70, "end": 1900, "interval": 18, "payload": 48 },
-    { "src": 13, "dst": 2, "start": 80, "end": 1900, "interval": 20, "payload": 48 },
-    { "src": 5, "dst": 10, "start": 90, "end": 1900, "interval": 22, "payload": 32 },
-    { "src": 9, "dst": 6, "start": 100, "end": 1900, "interval": 24, "payload": 32 }
+    {
+      "src": 0,
+      "dst": 15,
+      "start": 30,
+      "end": 1900,
+      "interval": 80,
+      "payload": 96
+    },
+    {
+      "src": 3,
+      "dst": 12,
+      "start": 40,
+      "end": 1900,
+      "interval": 96,
+      "payload": 96
+    },
+    {
+      "src": 8,
+      "dst": 7,
+      "start": 50,
+      "end": 1900,
+      "interval": 112,
+      "payload": 64
+    },
+    {
+      "src": 11,
+      "dst": 4,
+      "start": 60,
+      "end": 1900,
+      "interval": 128,
+      "payload": 64
+    },
+    {
+      "src": 1,
+      "dst": 14,
+      "start": 70,
+      "end": 1900,
+      "interval": 144,
+      "payload": 48
+    },
+    {
+      "src": 13,
+      "dst": 2,
+      "start": 80,
+      "end": 1900,
+      "interval": 160,
+      "payload": 48
+    },
+    {
+      "src": 5,
+      "dst": 10,
+      "start": 90,
+      "end": 1900,
+      "interval": 176,
+      "payload": 32
+    },
+    {
+      "src": 9,
+      "dst": 6,
+      "start": 100,
+      "end": 1900,
+      "interval": 192,
+      "payload": 32
+    }
   ],
   "events": []
 }

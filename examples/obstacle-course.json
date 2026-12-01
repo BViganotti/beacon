@@ -7,25 +7,27 @@
   "sample_interval": 20,
   "radio": { "tx_power_dbm": 23.0 },
   "nodes": [
-    { "id": 0, "name": "A", "x": 120, "y": 120 },
-    { "id": 1, "name": "B", "x": 420, "y": 180 },
-    { "id": 2, "name": "C", "x": 760, "y": 120 },
-    { "id": 3, "name": "D", "x": 180, "y": 520 },
-    { "id": 4, "name": "E", "x": 520, "y": 520 },
-    { "id": 5, "name": "F", "x": 820, "y": 520 },
-    { "id": 6, "name": "G", "x": 480, "y": 350 }
+    { "id": 0, "name": "A", "x": 140, "y": 140 },
+    { "id": 1, "name": "B", "x": 360, "y": 140 },
+    { "id": 2, "name": "C", "x": 620, "y": 140 },
+    { "id": 3, "name": "D", "x": 140, "y": 360 },
+    { "id": 4, "name": "E", "x": 400, "y": 360 },
+    { "id": 5, "name": "F", "x": 620, "y": 360 },
+    { "id": 6, "name": "G", "x": 140, "y": 580 },
+    { "id": 7, "name": "H", "x": 400, "y": 580 },
+    { "id": 8, "name": "I", "x": 660, "y": 580 }
   ],
   "obstacles": [
-    { "kind": "rect", "x": 260, "y": 40, "w": 16, "h": 300, "attenuation_db": 26.0 },
-    { "kind": "rect", "x": 600, "y": 240, "w": 16, "h": 280, "attenuation_db": 24.0 },
-    { "kind": "circle", "x": 900, "y": 300, "r": 70, "attenuation_db": 20.0 }
+    { "kind": "rect", "x": 250, "y": 40, "w": 14, "h": 260, "attenuation_db": 24.0 },
+    { "kind": "rect", "x": 510, "y": 200, "w": 14, "h": 320, "attenuation_db": 24.0 },
+    { "kind": "circle", "x": 880, "y": 300, "r": 60, "attenuation_db": 20.0 }
   ],
   "flows": [
     { "src": 0, "dst": 2, "start": 80, "end": 2100, "interval": 35, "payload": 64 },
-    { "src": 3, "dst": 5, "start": 120, "end": 2100, "interval": 45, "payload": 96 },
-    { "src": 0, "dst": 5, "start": 200, "end": 2000, "interval": 60, "payload": 32 }
+    { "src": 6, "dst": 8, "start": 120, "end": 2100, "interval": 45, "payload": 96 },
+    { "src": 0, "dst": 8, "start": 200, "end": 2000, "interval": 60, "payload": 32 }
   ],
   "events": [
-    { "at": 1100, "action": "cut_link", "a": 0, "b": 1 }
+    { "at": 1100, "action": "cut_link", "a": 1, "b": 4 }
   ]
 }

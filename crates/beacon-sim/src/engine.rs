@@ -262,6 +262,11 @@ impl Sim {
         self.radio.mean_usable_quality()
     }
 
+    /// Configured jammers, including runtime additions.
+    pub fn jammers(&self) -> &[Jammer] {
+        self.jammers.jammers()
+    }
+
     /// Cut a link immediately and notify both endpoints.
     pub fn cut_link(&mut self, a: NodeId, b: NodeId) -> bool {
         if !self.radio.cut(a, b) {

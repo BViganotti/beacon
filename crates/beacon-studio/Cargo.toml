@@ -10,4 +10,6 @@ description = "Loopback HTTP/SSE Studio for the Beacon simulator"
 [dependencies]
 beacon-core = { path = "../beacon-core" }
 beacon-json = { path = "../beacon-json" }
+beacon-radio = { path = "../beacon-radio" }
+beacon-route = { path = "../beacon-route" }
 beacon-sim = { path = "../beacon-sim" }

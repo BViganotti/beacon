@@ -1,0 +1,19 @@
+:root {
+  color-scheme: dark;
+  --bg: #071014;
+  --panel: #0d1a20;
+  --text: #d9e7ea;
+  --muted: #78929a;
+  --accent: #4fd1b7;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+#app { padding: 24px; }

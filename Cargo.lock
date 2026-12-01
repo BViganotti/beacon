@@ -88,5 +88,7 @@ version = "0.1.0"
 dependencies = [
  "beacon-core",
  "beacon-json",
+ "beacon-radio",
+ "beacon-route",
  "beacon-sim",
 ]

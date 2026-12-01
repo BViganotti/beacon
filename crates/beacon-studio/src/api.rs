@@ -348,6 +348,22 @@ pub fn routes_json(sim: &Sim, node: u32) -> Option<Value> {
     Some(root)
 }
 
+/// Recent trace records plus the full-sequence digest.
+pub fn trace_response(sim: &Sim, limit: usize) -> Value {
+    let limit = limit.clamp(1, 2000);
+    let entries = sim.trace_entries(limit);
+    let mut root = Value::object();
+    root.insert("tick", Value::from(sim.tick()));
+    root.insert("limit", Value::from(limit as u64));
+    root.insert("total", Value::from(sim.trace().total()));
+    root.insert("trace_hash", Value::from(sim.trace_hash()));
+    root.insert(
+        "entries",
+        Value::Array(entries.iter().map(trace_json).collect()),
+    );
+    root
+}
+
 fn route_json(route: &RouteEntry, now: u64) -> Value {
     let mut value = Value::object();
     value.insert("dst", Value::from(route.dst));

@@ -459,6 +459,11 @@ impl Sim {
         self.trace.hash()
     }
 
+    /// Retained trace entries, newest `limit` in chronological order.
+    pub fn trace_entries(&self, limit: usize) -> Vec<TraceEntry> {
+        self.trace.recent(limit)
+    }
+
     /// Compact run summary.
     pub fn summary(&self) -> SimSummary {
         let seconds = if self.tick == 0 {

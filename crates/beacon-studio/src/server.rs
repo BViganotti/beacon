@@ -442,6 +442,11 @@ impl Hub {
         api::routes_json(&inner.sim, node)
     }
 
+    fn trace(&self, limit: usize) -> Value {
+        let inner = self.lock();
+        api::trace_response(&inner.sim, limit)
+    }
+
     fn scenarios(&self) -> Value {
         api::scenarios_json(&self.builtins)
     }
@@ -707,6 +712,17 @@ fn handle_connection(mut stream: TcpStream, hub: &Hub, token: &str, shutdown: &A
                 None => send_json(&mut stream, 400, &api::error_json("missing node")),
             }
         }
+        ("GET", "/api/trace") => {
+            if !authorized {
+                send_text(&mut stream, 401, "unauthorized");
+                return;
+            }
+            let limit = request
+                .query_get("limit")
+                .and_then(|value| value.parse::<usize>().ok())
+                .unwrap_or(200);
+            send_json(&mut stream, 200, &hub.trace(limit));
+        }
         ("GET", "/api/stream") => {
             if !authorized {
                 send_text(&mut stream, 401, "unauthorized");
@@ -733,6 +749,7 @@ fn is_get_path(path: &str) -> bool {
             | "/api/scenarios"
             | "/api/scenario"
             | "/api/routes"
+            | "/api/trace"
             | "/api/stream"
     ) || path.starts_with("/assets/")
 }

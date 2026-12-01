@@ -322,6 +322,13 @@ fn routes_api_exposes_tables() {
         400
     );
     assert_eq!(request(&studio, "GET", "/api/routes", None, None).status, 400);
+
+    let trace = request(&studio, "GET", "/api/trace?limit=20", None, None);
+    assert_eq!(trace.status, 200);
+    let trace = json_body(&trace);
+    assert!(trace.get("entries").map(Value::len).unwrap_or(0) <= 20);
+    assert!(trace.get("trace_hash").and_then(Value::as_u64).is_some());
+    assert!(trace.get("total").and_then(Value::as_u64).unwrap() > 0);
 }
 
 #[test]

@@ -8,6 +8,7 @@
 pub mod limits;
 pub mod rng;
 pub mod ring;
+pub mod stats;
 
 /// A node identifier. Beacon supports at most [`MAX_NODES`] nodes.
 pub type NodeId = u32;

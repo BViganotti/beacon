@@ -7,5 +7,7 @@
 #![deny(missing_docs)]
 
 pub mod value;
+pub mod writer;
 
 pub use value::Value;
+pub use writer::{to_string, to_string_pretty, try_to_string, WriteError};

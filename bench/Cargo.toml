@@ -18,3 +18,4 @@ beacon-radio = { path = "../crates/beacon-radio" }
 beacon-mac = { path = "../crates/beacon-mac" }
 beacon-route = { path = "../crates/beacon-route" }
 beacon-sim = { path = "../crates/beacon-sim" }
+beacon-studio = { path = "../crates/beacon-studio" }

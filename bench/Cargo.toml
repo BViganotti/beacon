@@ -1,0 +1,20 @@
+[package]
+name = "beacon-bench"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+publish = false
+
+[[bin]]
+name = "beacon-bench"
+path = "src/main.rs"
+
+[dependencies]
+beacon-core = { path = "../crates/beacon-core" }
+beacon-json = { path = "../crates/beacon-json" }
+beacon-radio = { path = "../crates/beacon-radio" }
+beacon-mac = { path = "../crates/beacon-mac" }
+beacon-route = { path = "../crates/beacon-route" }
+beacon-sim = { path = "../crates/beacon-sim" }

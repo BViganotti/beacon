@@ -1,0 +1,8 @@
+[package]
+name = "beacon-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Shared identifiers, limits and deterministic utilities for Beacon"

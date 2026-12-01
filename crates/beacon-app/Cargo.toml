@@ -1,0 +1,21 @@
+[package]
+name = "beacon-app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+rust-version.workspace = true
+description = "Beacon launcher: starts the local Studio and opens a browser"
+
+[[bin]]
+name = "beacon"
+path = "src/main.rs"
+
+[dependencies]
+beacon-core = { path = "../beacon-core" }
+beacon-json = { path = "../beacon-json" }
+beacon-radio = { path = "../beacon-radio" }
+beacon-mac = { path = "../beacon-mac" }
+beacon-route = { path = "../beacon-route" }
+beacon-sim = { path = "../beacon-sim" }
+beacon-studio = { path = "../beacon-studio" }

@@ -40,10 +40,10 @@ binary screenshot are excluded.
 | Studio HTML/CSS/JS/SVG assets | 2,728 |
 | Playwright Python E2E | 205 |
 | Example scenario JSON | 375 |
-| Project and reference documentation | 2,744 |
-| **Unique tracked total** (deduplicating category overlaps) | **24,260** |
+| Project and reference documentation | 3,207 |
+| **Unique tracked total** | **25,228** |
 
-The PLAN target was 15–17k. The implementation exceeds it by roughly 7k lines.
+The PLAN target was 15–17k. The implementation exceeds it by more than 8k lines.
 That overrun is tests, the original browser UI, two harnesses, eight scenarios
 and documentation, not generated boilerplate. The product Rust excluding the
 separate integration-test directory is 14,286 lines; the rest is verification and
@@ -52,7 +52,7 @@ added to inflate one. This is a documented miss of the soft budget.
 
 ## Commits
 
-The final repository history contains 100 commits, including this report.
+The final repository history contains 101 commits, including this corrected report.
 Validation commands were run on the code immediately preceding the final
 documentation commits; those commits only add documentation and measured
 records. Commit messages describe vertical slices: core limits, each radio
@@ -208,7 +208,7 @@ Verified by `python3 tests/e2e/studio.py` with Chromium:
    Scenario export is a JSON response; the operator chooses where to save it.
 7. **No remote/multi-user mode.** Loopback only, single token, plain HTTP. This is
    by design and documented in `SECURITY.md`.
-8. **LOC over target.** 24,260 tracked lines vs the 15–17k soft target. The
+8. **LOC over target.** 25,228 tracked lines vs the 15–17k soft target. The
    excess is tests, UI, harnesses and documentation; see the LOC section.
 9. **Playwright scope.** Chromium headless only; no Firefox/WebKit matrix.
 10. **No CI/CD.** Verification is local by requirement.

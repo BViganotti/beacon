@@ -1,0 +1,39 @@
+{
+  "name": "Crossroads",
+  "description": "A 3x4 mesh around two walls with crossing flows, a link cut, a node failure and recovery.",
+  "seed": 20261201,
+  "area": { "width": 1000, "height": 700 },
+  "duration_ticks": 3000,
+  "sample_interval": 20,
+  "radio": { "tx_power_dbm": 23.0 },
+  "nodes": [
+    { "id": 0, "name": "NW", "x": 170, "y": 150 },
+    { "id": 1, "name": "N1", "x": 390, "y": 150 },
+    { "id": 2, "name": "N2", "x": 610, "y": 150 },
+    { "id": 3, "name": "NE", "x": 830, "y": 150 },
+    { "id": 4, "name": "W1", "x": 170, "y": 350 },
+    { "id": 5, "name": "C1", "x": 390, "y": 350 },
+    { "id": 6, "name": "C2", "x": 610, "y": 350 },
+    { "id": 7, "name": "E1", "x": 830, "y": 350 },
+    { "id": 8, "name": "SW", "x": 170, "y": 550 },
+    { "id": 9, "name": "S1", "x": 390, "y": 550 },
+    { "id": 10, "name": "S2", "x": 610, "y": 550 },
+    { "id": 11, "name": "SE", "x": 830, "y": 550 }
+  ],
+  "obstacles": [
+    { "kind": "rect", "x": 495, "y": 250, "w": 12, "h": 210, "attenuation_db": 22.0 },
+    { "kind": "rect", "x": 720, "y": 40, "w": 12, "h": 210, "attenuation_db": 18.0 }
+  ],
+  "flows": [
+    { "src": 0, "dst": 11, "start": 100, "end": 2900, "interval": 40, "payload": 64 },
+    { "src": 8, "dst": 3, "start": 200, "end": 2900, "interval": 55, "payload": 96 },
+    { "src": 2, "dst": 9, "start": 300, "end": 2900, "interval": 70, "payload": 48 },
+    { "src": 7, "dst": 4, "start": 400, "end": 2800, "interval": 90, "payload": 32 }
+  ],
+  "events": [
+    { "at": 1000, "action": "cut_link", "a": 0, "b": 1 },
+    { "at": 1800, "action": "restore_link", "a": 0, "b": 1 },
+    { "at": 2200, "action": "fail_node", "node": 6 },
+    { "at": 2600, "action": "restore_node", "node": 6 }
+  ]
+}

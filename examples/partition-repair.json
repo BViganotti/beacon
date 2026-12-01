@@ -1,0 +1,25 @@
+{
+  "name": "Partition repair",
+  "description": "Two disjoint paths; the primary path is cut and traffic must repair around it.",
+  "seed": 314,
+  "area": { "width": 1000, "height": 700 },
+  "duration_ticks": 2400,
+  "sample_interval": 20,
+  "radio": { "tx_power_dbm": 23.0 },
+  "nodes": [
+    { "id": 0, "name": "A", "x": 100, "y": 340 },
+    { "id": 1, "name": "B", "x": 300, "y": 340 },
+    { "id": 2, "name": "C", "x": 500, "y": 340 },
+    { "id": 3, "name": "D", "x": 700, "y": 340 },
+    { "id": 4, "name": "E", "x": 300, "y": 560 },
+    { "id": 5, "name": "F", "x": 500, "y": 560 }
+  ],
+  "flows": [
+    { "src": 0, "dst": 3, "start": 50, "end": 2300, "interval": 25, "payload": 64 },
+    { "src": 3, "dst": 0, "start": 60, "end": 2300, "interval": 35, "payload": 48 }
+  ],
+  "events": [
+    { "at": 900, "action": "cut_link", "a": 1, "b": 2 },
+    { "at": 1900, "action": "restore_link", "a": 1, "b": 2 }
+  ]
+}

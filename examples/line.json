@@ -1,0 +1,19 @@
+{
+  "name": "Line",
+  "description": "The smallest useful topology: four nodes in a line and one flow.",
+  "seed": 7,
+  "area": { "width": 800, "height": 400 },
+  "duration_ticks": 1600,
+  "sample_interval": 25,
+  "radio": { "tx_power_dbm": 20.0 },
+  "nodes": [
+    { "id": 0, "name": "A", "x": 100, "y": 200 },
+    { "id": 1, "name": "B", "x": 280, "y": 200 },
+    { "id": 2, "name": "C", "x": 460, "y": 200 },
+    { "id": 3, "name": "D", "x": 640, "y": 200 }
+  ],
+  "flows": [
+    { "src": 0, "dst": 3, "start": 50, "end": 1500, "interval": 30, "payload": 64 }
+  ],
+  "events": []
+}

@@ -211,6 +211,41 @@ pub struct RouteStats {
     pub discovery_failures: u64,
 }
 
+impl RouteStats {
+    /// Saturating field-wise accumulation.
+    pub fn merge(&mut self, other: &RouteStats) {
+        self.rreq_sent = self.rreq_sent.saturating_add(other.rreq_sent);
+        self.rreq_forwarded = self.rreq_forwarded.saturating_add(other.rreq_forwarded);
+        self.rrep_sent = self.rrep_sent.saturating_add(other.rrep_sent);
+        self.rrep_forwarded = self.rrep_forwarded.saturating_add(other.rrep_forwarded);
+        self.rerr_sent = self.rerr_sent.saturating_add(other.rerr_sent);
+        self.rerr_forwarded = self.rerr_forwarded.saturating_add(other.rerr_forwarded);
+        self.data_sent = self.data_sent.saturating_add(other.data_sent);
+        self.data_forwarded = self.data_forwarded.saturating_add(other.data_forwarded);
+        self.data_delivered = self.data_delivered.saturating_add(other.data_delivered);
+        self.data_dropped = self.data_dropped.saturating_add(other.data_dropped);
+        self.duplicates = self.duplicates.saturating_add(other.duplicates);
+        self.route_discoveries = self
+            .route_discoveries
+            .saturating_add(other.route_discoveries);
+        self.route_repairs = self.route_repairs.saturating_add(other.route_repairs);
+        self.route_expirations = self
+            .route_expirations
+            .saturating_add(other.route_expirations);
+        self.neighbor_timeouts = self
+            .neighbor_timeouts
+            .saturating_add(other.neighbor_timeouts);
+        self.table_ignores = self.table_ignores.saturating_add(other.table_ignores);
+        self.pending_queued = self.pending_queued.saturating_add(other.pending_queued);
+        self.pending_flushed = self
+            .pending_flushed
+            .saturating_add(other.pending_flushed);
+        self.discovery_failures = self
+            .discovery_failures
+            .saturating_add(other.discovery_failures);
+    }
+}
+
 /// Neighbour information exposed for diagnostics and the Studio.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct NeighborInfo {
@@ -1179,6 +1214,25 @@ mod tests {
             })
         )));
         assert_eq!(n.stats().duplicates, 1);
+    }
+
+    #[test]
+    fn route_stats_merge_saturates() {
+        let mut a = RouteStats {
+            rreq_sent: 1,
+            data_delivered: 2,
+            ..RouteStats::default()
+        };
+        let b = RouteStats {
+            rreq_sent: 3,
+            rerr_sent: 4,
+            data_delivered: u64::MAX,
+            ..RouteStats::default()
+        };
+        a.merge(&b);
+        assert_eq!(a.rreq_sent, 4);
+        assert_eq!(a.rerr_sent, 4);
+        assert_eq!(a.data_delivered, u64::MAX);
     }
 
     #[test]
